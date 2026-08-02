@@ -171,6 +171,15 @@ function record(id,ok){
   save();
 }
 
+/* ============ phrases ============ */
+const PHRASES=[
+ 'все ты выучишь, пупс',
+ 'не панируем, все успеем. Я помогу)',
+ 'Мышь ты крутая, ты все это выучишь, и шкаф разберем и с видосом решим.'
+];
+const phrase=()=>PHRASES[Math.floor(Math.random()*PHRASES.length)];
+const phraseBox=()=>`<div class="panel fade" style="border-color:var(--gold);background:linear-gradient(160deg,var(--card2),var(--card))"><div style="font-size:14.5px;line-height:1.5">💌 ${esc(phrase())}</div></div>`;
+
 /* ============ router ============ */
 const app=document.getElementById('app');
 let tab='stats', learnView=null, testView=null;
@@ -213,6 +222,7 @@ function renderStats(){
   const chart=days.map(x=>`<div class="c"><div class="b" style="height:${x.a/mx*100}%;${x.a?'':'background:#2e1a27'}"></div><div class="d">${x.lbl}</div></div>`).join('');
   const answered=Object.values(S.w).filter(s=>s.c+s.x>0).length;
   app.innerHTML=`<h1>Винная карта</h1><div class="sub">${n} позиций · твой прогресс</div>
+  ${phraseBox()}
   <div class="panel fade"><div id="hero">${ring}<div><div class="big">${learned} <small style="font-size:15px;color:var(--dim)">из ${n}</small></div><div class="cap">выучено уверенно<br>${familiar} — на подходе</div></div></div></div>
   <div class="tiles fade">
     <div class="tile"><div class="v">${acc}<small>%</small></div><div class="l">точность ответов</div></div>
@@ -320,7 +330,7 @@ window.buildDeck=()=>{
 function renderSwipe(){
   if(deckPos>=deck.length){
     app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
-    <div class="bigres fade"><div class="n">${deckRes.ok}/${deck.length}</div><div class="t">помнишь · серия закончена</div>
+    <div class="bigres fade"><div class="n">${deckRes.ok}/${deck.length}</div><div class="t">помнишь · серия закончена</div>${phraseBox()}
     <button class="btn" onclick="buildDeck();render()">Ещё серия</button>
     <div style="height:10px"></div>
     <button class="btn ghost" onclick="testView=null;render()">К тестам</button></div>`;
@@ -435,7 +445,7 @@ function renderQuiz(){
   if(qPos>=QZ.length){
     const ok=qResults.filter(Boolean).length;
     app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
-    <div class="bigres fade"><div class="n">${ok}/${QZ.length}</div><div class="t">${ok>=8?'Красавчик! 🍾':ok>=5?'Неплохо, но есть куда расти':'Надо повторить карту 😅'}</div>
+    <div class="bigres fade"><div class="n">${ok}/${QZ.length}</div><div class="t">${ok>=8?'Красавчик! 🍾':ok>=5?'Неплохо, но есть куда расти':'Надо повторить карту 😅'}</div>${phraseBox()}
     <button class="btn" onclick="buildQuiz();render()">Ещё квиз</button><div style="height:10px"></div>
     <button class="btn ghost" onclick="testView=null;render()">К тестам</button></div>`;
     return;
@@ -472,7 +482,7 @@ window.buildMatch=()=>{
 function renderMatch(){
   if(mDone>=mPairs.length){
     app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
-    <div class="bigres fade"><div class="n">🔗</div><div class="t">Все пары собраны!</div>
+    <div class="bigres fade"><div class="n">🔗</div><div class="t">Все пары собраны!</div>${phraseBox()}
     <button class="btn" onclick="buildMatch();render()">Ещё раунд</button><div style="height:10px"></div>
     <button class="btn ghost" onclick="testView=null;render()">К тестам</button></div>`;
     return;
