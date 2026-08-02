@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Винная карта</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Вино">
+<meta name="theme-color" content="#150a10">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<script src="data.js"></script>
+<style>
+:root{
+  --bg:#150a10; --bg2:#1f1118; --card:#251520; --card2:#2e1a27;
+  --line:#3d2433; --txt:#f2e6ec; --dim:#a88b99; --dim2:#7a5f6d;
+  --acc:#d94f70; --acc2:#a83355; --gold:#d9a95f; --ok:#5fb87a; --bad:#d95f5f;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overscroll-behavior-y:none;-webkit-user-select:none;user-select:none}
+#app{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 14px) 16px calc(var(--sab) + 86px)}
+h1{font-size:22px;font-weight:700;margin-bottom:2px}
+.sub{color:var(--dim);font-size:13px;margin-bottom:16px}
+.hidden{display:none!important}
+/* tab bar */
+#tabbar{position:fixed;bottom:0;left:0;right:0;background:rgba(21,10,16,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 8px calc(var(--sab) + 8px);z-index:50}
+.tab{flex:1;text-align:center;color:var(--dim2);font-size:10.5px;cursor:pointer;padding:4px 0}
+.tab svg{width:24px;height:24px;display:block;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--acc)}
+/* cards & tiles */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile .v{font-size:24px;font-weight:700}
+.tile .l{font-size:11.5px;color:var(--dim);margin-top:2px}
+.tile .v small{font-size:13px;color:var(--dim)}
+/* progress ring */
+#hero{display:flex;align-items:center;gap:18px}
+#ring{width:108px;height:108px;flex-shrink:0}
+#hero .big{font-size:30px;font-weight:800}
+#hero .cap{color:var(--dim);font-size:13px;line-height:1.45}
+.bar{height:7px;background:var(--bg2);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));border-radius:4px;transition:width .5s}
+.catrow{margin-bottom:11px}
+.catrow .t{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
+.ptitle{font-size:14px;font-weight:600;margin-bottom:10px;color:var(--gold);letter-spacing:.4px;text-transform:uppercase;font-size:12px}
+.weak .wn{font-size:14px;padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.weak .wn:last-child{border-bottom:0}
+.weak .wn b{font-weight:500}
+.dots{color:var(--dim2);letter-spacing:2px;font-size:12px;white-space:nowrap}
+.dots .f{color:var(--acc)}
+#actchart{display:flex;align-items:flex-end;gap:4px;height:64px}
+#actchart .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+#actchart .b{background:var(--acc2);border-radius:3px 3px 0 0;min-height:2px}
+#actchart .d{font-size:8.5px;color:var(--dim2);text-align:center;margin-top:4px}
+/* buttons & chips */
+.btn{display:block;width:100%;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:600;cursor:pointer;text-align:center}
+.btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+.btn:active{transform:scale(.98)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:20px;padding:7px 13px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--acc2);border-color:var(--acc);color:#fff}
+/* mode menu */
+.mode{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;cursor:pointer}
+.mode:active{background:var(--card2)}
+.mode .ic{font-size:26px;width:46px;height:46px;border-radius:12px;background:var(--bg2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mode .tt{font-size:16px;font-weight:600}
+.mode .dd{font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.35}
+/* search & list */
+#search{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--txt);font-size:15px;margin-bottom:12px;-webkit-user-select:auto;user-select:auto}
+#search::placeholder{color:var(--dim2)}
+.cathead{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.6px;text-transform:uppercase;margin:18px 0 8px}
+.witem{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.witem:active{background:var(--card2)}
+.witem .n{font-size:14.5px;font-weight:600;line-height:1.3}
+.witem .r{font-size:12.5px;color:var(--dim);margin-top:3px}
+.witem .g{font-size:12px;color:var(--gold);margin-top:2px}
+/* detail modal */
+#modal{position:fixed;inset:0;background:var(--bg);z-index:100;overflow-y:auto;padding:calc(var(--sat) + 12px) 16px calc(var(--sab) + 30px)}
+#modal .inner{max-width:560px;margin:0 auto}
+.back{color:var(--acc);font-size:15px;padding:6px 0 14px;cursor:pointer;display:inline-block}
+#modal h2{font-size:21px;line-height:1.25;margin-bottom:4px}
+.meta{color:var(--dim);font-size:14px;margin-bottom:12px}
+.tag{display:inline-block;background:var(--bg2);color:var(--gold);font-size:12px;border-radius:8px;padding:3px 9px;margin:0 6px 8px 0}
+.prices{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.price{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px}
+.price b{display:block;font-size:14.5px;color:var(--txt)}
+.price span{color:var(--dim);font-size:11px}
+.sect{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.sect .h{font-size:11.5px;font-weight:700;color:var(--gold);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+.sect .b{font-size:14.5px;line-height:1.55;color:var(--txt);-webkit-user-select:auto;user-select:auto}
+/* flashcards / swipe */
+#deckwrap{position:relative;height:430px;margin-bottom:14px}
+.fcard{position:absolute;inset:0;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;overflow-y:auto;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.fcard.under{transform:scale(.95) translateY(10px);opacity:.6}
+.fcard .qlabel{font-size:11px;color:var(--dim2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px}
+.fcard .wname{font-size:22px;font-weight:700;line-height:1.25}
+.fcard .wmeta{color:var(--dim);font-size:14px;margin-top:6px}
+.fcard .reveal{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;font-size:14px;line-height:1.5}
+.fcard .reveal .h{color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 3px}
+.fcard .hint{margin-top:auto;text-align:center;color:var(--dim2);font-size:13px;padding-top:14px}
+.stamp{position:absolute;top:24px;font-size:26px;font-weight:800;padding:6px 14px;border-radius:10px;border:3px solid;transform:rotate(-14deg);opacity:0;pointer-events:none}
+.stamp.yes{right:18px;color:var(--ok);border-color:var(--ok)}
+.stamp.no{left:18px;color:var(--bad);border-color:var(--bad);transform:rotate(14deg)}
+.swipebtns{display:flex;gap:12px;margin-bottom:10px}
+.sb{flex:1;padding:14px;border-radius:14px;font-size:15px;font-weight:600;border:1px solid var(--line);cursor:pointer}
+.sb.no{background:rgba(217,95,95,.12);color:var(--bad);border-color:rgba(217,95,95,.4)}
+.sb.yes{background:rgba(95,184,122,.12);color:var(--ok);border-color:rgba(95,184,122,.4)}
+.sb.flip{background:var(--card2);color:var(--txt)}
+.deckinfo{text-align:center;color:var(--dim);font-size:13px;margin-bottom:10px}
+/* quiz */
+.qq{font-size:17px;font-weight:600;line-height:1.4;margin-bottom:6px}
+.qcontext{font-size:14px;color:var(--dim);line-height:1.5;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:14px;font-size:14.5px;margin-bottom:9px;cursor:pointer;line-height:1.35}
+.opt.right{background:rgba(95,184,122,.15);border-color:var(--ok)}
+.opt.wrong{background:rgba(217,95,95,.15);border-color:var(--bad)}
+.qprog{display:flex;gap:4px;margin-bottom:16px}
+.qprog i{flex:1;height:4px;border-radius:2px;background:var(--bg2)}
+.qprog i.done{background:var(--acc)}
+.qprog i.good{background:var(--ok)}
+.qprog i.badd{background:var(--bad)}
+/* match */
+.mcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mitem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px;font-size:13px;line-height:1.3;cursor:pointer;min-height:58px;display:flex;align-items:center}
+.mitem.sel{border-color:var(--acc);background:var(--card2)}
+.mitem.done{opacity:.28;pointer-events:none}
+.mitem.err{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* result */
+.bigres{text-align:center;padding:30px 0}
+.bigres .n{font-size:52px;font-weight:800}
+.bigres .t{color:var(--dim);margin:8px 0 24px}
+.fade{animation:fadein .3s}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="hidden"><div class="inner" id="modalinner"></div></div>
+<nav id="tabbar">
+  <div class="tab" data-tab="stats"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5m6 5V7m6 9v-9"/></svg>Статистика</div>
+  <div class="tab" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5V5.5M20 18v3H6.5"/></svg>Обучение</div>
+  <div class="tab" data-tab="test"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Тесты</div>
+</nav>
+<script>
+/* ============ data prep ============ */
+const WINES=[];
+WINE_DATA.forEach((c,ci)=>c.wines.forEach(w=>{WINES.push({...w,id:WINES.length,cat:c.cat,ci,labels:c.labels})}));
+const CATS=WINE_DATA.map(c=>c.cat);
+const fmt=n=>n==null?'':n.toLocaleString('ru-RU')+' ₽';
+const esc=s=>s?String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'):'';
+
+/* ============ state ============ */
+const KEY='wineapp_v1';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.w=S.w||{}; S.days=S.days||{}; S.quiz=S.quiz||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const st=id=>S.w[id]||(S.w[id]={b:0,c:0,x:0});
+const today=()=>new Date().toISOString().slice(0,10);
+function record(id,ok){
+  const w=st(id);
+  if(ok){w.b=Math.min(5,w.b+1);w.c++}else{w.b=Math.max(0,w.b-1);w.x++}
+  const d=S.days[today()]||(S.days[today()]={a:0,c:0});
+  d.a++; if(ok)d.c++;
+  save();
+}
+
+/* ============ router ============ */
+const app=document.getElementById('app');
+let tab='stats', learnView=null, testView=null;
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{tab=t.dataset.tab;learnView=null;testView=null;render()});
+function render(){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===tab));
+  window.scrollTo(0,0);
+  if(tab==='stats')renderStats();
+  else if(tab==='learn')renderLearn();
+  else renderTest();
+}
+
+/* ============ STATS ============ */
+function renderStats(){
+  const n=WINES.length;
+  let learned=0,familiar=0,tc=0,tx=0;
+  WINES.forEach(w=>{const s=S.w[w.id];if(!s)return;if(s.b>=4)learned++;else if(s.b>=2)familiar++;tc+=s.c;tx+=s.x});
+  const pct=Math.round(learned/n*100);
+  const acc=(tc+tx)?Math.round(tc/(tc+tx)*100):0;
+  // streak
+  let streak=0,d=new Date();
+  for(;;){const k=d.toISOString().slice(0,10);if(S.days[k]&&S.days[k].a>0){streak++;d.setDate(d.getDate()-1)}else{if(k===today()){d.setDate(d.getDate()-1);continue}break}}
+  // ring
+  const C=2*Math.PI*46;
+  const ring=`<svg id="ring" viewBox="0 0 108 108"><circle cx="54" cy="54" r="46" fill="none" stroke="#2e1a27" stroke-width="10"/><circle cx="54" cy="54" r="46" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 54 54)"/><defs><linearGradient id="g"><stop offset="0" stop-color="#a83355"/><stop offset="1" stop-color="#d94f70"/></linearGradient></defs><text x="54" y="60" text-anchor="middle" fill="#f2e6ec" font-size="22" font-weight="700">${pct}%</text></svg>`;
+  // categories
+  const catrows=WINE_DATA.map((c,ci)=>{
+    const ws=WINES.filter(w=>w.ci===ci);
+    const l=ws.filter(w=>(S.w[w.id]||{}).b>=4).length;
+    return `<div class="catrow"><div class="t"><span>${esc(c.cat)}</span><span>${l}/${ws.length}</span></div><div class="bar"><i style="width:${ws.length?l/ws.length*100:0}%"></i></div></div>`;
+  }).join('');
+  // weak wines (answered but low box)
+  const weak=WINES.filter(w=>S.w[w.id]&&(S.w[w.id].c+S.w[w.id].x)>0&&S.w[w.id].b<3)
+    .sort((a,b)=>st(a.id).b-st(b.id).b).slice(0,5)
+    .map(w=>`<div class="wn"><b>${esc(w.name)}</b><span class="dots">${'●'.repeat(st(w.id).b).padEnd(5,'○').split('').map((ch,i)=>i<st(w.id).b?'<span class="f">●</span>':'○').join('')}</span></div>`).join('');
+  // activity 14 days
+  const days=[];d=new Date();d.setDate(d.getDate()-13);
+  for(let i=0;i<14;i++){const k=d.toISOString().slice(0,10);days.push({k,a:(S.days[k]||{}).a||0,lbl:d.getDate()});d.setDate(d.getDate()+1)}
+  const mx=Math.max(1,...days.map(x=>x.a));
+  const chart=days.map(x=>`<div class="c"><div class="b" style="height:${x.a/mx*100}%;${x.a?'':'background:#2e1a27'}"></div><div class="d">${x.lbl}</div></div>`).join('');
+  const answered=Object.values(S.w).filter(s=>s.c+s.x>0).length;
+  app.innerHTML=`<h1>Винная карта</h1><div class="sub">${n} позиций · твой прогресс</div>
+  <div class="panel fade"><div id="hero">${ring}<div><div class="big">${learned} <small style="font-size:15px;color:var(--dim)">из ${n}</small></div><div class="cap">выучено уверенно<br>${familiar} — на подходе</div></div></div></div>
+  <div class="tiles fade">
+    <div class="tile"><div class="v">${acc}<small>%</small></div><div class="l">точность ответов</div></div>
+    <div class="tile"><div class="v">${streak}</div><div class="l">дней подряд</div></div>
+    <div class="tile"><div class="v">${tc+tx}</div><div class="l">всего ответов</div></div>
+    <div class="tile"><div class="v">${answered}</div><div class="l">вин в работе</div></div>
+  </div>
+  <div class="panel fade"><div class="ptitle">По категориям</div>${catrows}</div>
+  <div class="panel fade"><div class="ptitle">Активность · 2 недели</div><div id="actchart">${chart}</div></div>
+  ${weak?`<div class="panel weak fade"><div class="ptitle">Надо подтянуть</div>${weak}</div>`:''}
+  ${(tc+tx)===0?`<div class="panel fade" style="text-align:center;color:var(--dim);font-size:14px">Пройди пару тестов — тут появится статистика 🍷</div>`:''}`;
+}
+
+/* ============ LEARN ============ */
+let catFilter=-1, fcIdx=0, fcOrder=[], fcOpen=false;
+function renderLearn(){
+  if(learnView==='cards')return renderFlash();
+  if(learnView==='catalog')return renderCatalog();
+  app.innerHTML=`<h1>Обучение</h1><div class="sub">выбери режим</div>
+  <div class="mode fade" onclick="learnView='cards';fcIdx=0;buildFC();render()"><div class="ic">🃏</div><div><div class="tt">Карточки</div><div class="dd">Листай и запоминай: сорт, стиль, вау-факты, история дома</div></div></div>
+  <div class="mode fade" onclick="learnView='catalog';render()"><div class="ic">📖</div><div><div class="tt">Каталог</div><div class="dd">Вся карта с поиском — по названию, сорту, региону</div></div></div>
+  <div class="mode fade" onclick="tab='test';testView='swipe';buildDeck();render()"><div class="ic">⚡️</div><div><div class="tt">Быстрое повторение</div><div class="dd">Свайп-карточки: помнишь — вправо, нет — влево</div></div></div>`;
+}
+window.buildFC=()=>{fcOrder=WINES.filter(w=>catFilter<0||w.ci===catFilter).map(w=>w.id);fcOpen=false};
+function chipsHtml(cb){
+  return `<div class="chips">`+['Все',...CATS].map((c,i)=>`<div class="chip ${catFilter===i-1?'on':''}" onclick="catFilter=${i-1};${cb}">${esc(c)}</div>`).join('')+`</div>`;
+}
+function wineFull(w,short){
+  return `${w.grapes?`<div class="h">Сорт</div><div>${esc(w.grapes)}</div>`:''}
+  ${w.style?`<div class="h">Стиль</div><div>${esc(w.style)}</div>`:''}
+  ${!short&&w.wow?`<div class="h">Вау-факты</div><div>${esc(w.wow)}</div>`:''}
+  ${!short&&w.maker?`<div class="h">Винодел и дом</div><div>${esc(w.maker)}</div>`:''}
+  ${!short&&w.prod?`<div class="h">Производство</div><div>${esc(w.prod)}</div>`:''}`;
+}
+function renderFlash(){
+  if(!fcOrder.length)buildFC();
+  const w=WINES[fcOrder[fcIdx]];
+  app.innerHTML=`<span class="back" onclick="learnView=null;render()">‹ Режимы</span>
+  ${chipsHtml("fcIdx=0;buildFC();render()")}
+  <div class="deckinfo">${fcIdx+1} / ${fcOrder.length} · ${esc(w.cat)}</div>
+  <div id="deckwrap"><div class="fcard fade" onclick="fcOpen=!fcOpen;render()">
+    <div class="qlabel">${esc(w.tag||'')}</div>
+    <div class="wname">${esc(w.name)}</div>
+    <div class="wmeta">${esc(w.region)}${w.year?' · '+esc(w.year):''}${w.p3?' · '+fmt(w.p3):''}</div>
+    ${fcOpen?`<div class="reveal">${wineFull(w)}</div>`:`<div class="hint">нажми, чтобы открыть</div>`}
+  </div></div>
+  <div class="swipebtns">
+    <button class="sb flip" onclick="fcIdx=(fcIdx-1+fcOrder.length)%fcOrder.length;fcOpen=false;render()">‹ Назад</button>
+    <button class="sb flip" onclick="fcIdx=(fcIdx+1)%fcOrder.length;fcOpen=false;render()">Дальше ›</button>
+  </div>`;
+}
+let query='';
+function renderCatalog(){
+  const q=query.toLowerCase();
+  const match=w=>!q||[w.name,w.grapes,w.region,w.tag,w.cat].some(f=>f&&f.toLowerCase().includes(q));
+  let html='';
+  WINE_DATA.forEach((c,ci)=>{
+    const ws=WINES.filter(w=>w.ci===ci&&match(w));
+    if(!ws.length)return;
+    html+=`<div class="cathead">${esc(c.cat)}</div>`+ws.map(w=>`<div class="witem" onclick="openWine(${w.id})"><div class="n">${esc(w.name)}</div><div class="r">${esc(w.region)}${w.year?' · '+esc(w.year):''}</div>${w.grapes?`<div class="g">${esc(w.grapes)}</div>`:''}</div>`).join('');
+  });
+  app.innerHTML=`<span class="back" onclick="learnView=null;render()">‹ Режимы</span>
+  <input id="search" placeholder="Поиск: вино, сорт, регион…" value="${esc(query)}">
+  ${html||'<div class="sub">ничего не нашлось</div>'}`;
+  const inp=document.getElementById('search');
+  inp.oninput=e=>{query=e.target.value;renderCatalog();document.getElementById('search').focus();
+    const v=document.getElementById('search');v.setSelectionRange(v.value.length,v.value.length)};
+}
+window.openWine=id=>{
+  const w=WINES[id];
+  const prices=[[w.p1,w.labels[0]],[w.p2,w.labels[1]],[w.p3,w.labels[2]]].filter(x=>x[0])
+    .map(x=>`<div class="price"><b>${fmt(x[0])}</b><span>${esc(x[1]||'')}</span></div>`).join('');
+  const sect=(h,b)=>b?`<div class="sect"><div class="h">${h}</div><div class="b">${esc(b)}</div></div>`:'';
+  document.getElementById('modalinner').innerHTML=`<span class="back" onclick="closeModal()">‹ Каталог</span>
+  <h2>${esc(w.name)}</h2><div class="meta">${esc(w.region)}${w.year?' · '+esc(w.year):''} · ${esc(w.cat)}</div>
+  ${w.tag?`<div class="tag">${esc(w.tag)}</div>`:''}
+  <div class="prices">${prices}</div>
+  ${sect('Сорт',w.grapes)}${sect('Стиль и органолептика',w.style)}${sect('Вау-факты',w.wow)}${sect('Винодел и история дома',w.maker)}${sect('Особенности производства',w.prod)}`;
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modal').scrollTop=0;
+};
+window.closeModal=()=>document.getElementById('modal').classList.add('hidden');
+
+/* ============ TESTS ============ */
+function renderTest(){
+  if(testView==='swipe')return renderSwipe();
+  if(testView==='quiz')return renderQuiz();
+  if(testView==='match')return renderMatch();
+  app.innerHTML=`<h1>Тесты</h1><div class="sub">проверь себя — результаты идут в статистику</div>
+  <div class="mode fade" onclick="testView='swipe';buildDeck();render()"><div class="ic">👆</div><div><div class="tt">Свайпы</div><div class="dd">Вспомни сорт и стиль. Вправо — помню, влево — не помню</div></div></div>
+  <div class="mode fade" onclick="testView='quiz';buildQuiz();render()"><div class="ic">❓</div><div><div class="tt">Квиз</div><div class="dd">10 вопросов с вариантами: сорта, регионы, описания, цены</div></div></div>
+  <div class="mode fade" onclick="testView='match';buildMatch();render()"><div class="ic">🔗</div><div><div class="tt">Сопоставление</div><div class="dd">Соедини вино с его сортом винограда</div></div></div>`;
+}
+
+/* ---- swipe deck ---- */
+let deck=[],deckPos=0,deckOpen=false,deckRes=null;
+window.buildDeck=()=>{
+  let ws=WINES.filter(w=>w.grapes&&(catFilter<0||w.ci===catFilter));
+  ws.sort((a,b)=>((S.w[a.id]||{b:0}).b-(S.w[b.id]||{b:0}).b)||Math.random()-.5);
+  deck=ws.slice(0,15).map(w=>w.id);
+  // shuffle
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  deckPos=0;deckOpen=false;deckRes={ok:0,no:0};
+};
+function renderSwipe(){
+  if(deckPos>=deck.length){
+    app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
+    <div class="bigres fade"><div class="n">${deckRes.ok}/${deck.length}</div><div class="t">помнишь · серия закончена</div>
+    <button class="btn" onclick="buildDeck();render()">Ещё серия</button>
+    <div style="height:10px"></div>
+    <button class="btn ghost" onclick="testView=null;render()">К тестам</button></div>`;
+    return;
+  }
+  const w=WINES[deck[deckPos]];
+  const next=deckPos+1<deck.length?WINES[deck[deckPos+1]]:null;
+  app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
+  ${chipsHtml("buildDeck();render()")}
+  <div class="deckinfo">${deckPos+1} / ${deck.length}</div>
+  <div id="deckwrap">
+    ${next?`<div class="fcard under"><div class="wname">${esc(next.name)}</div></div>`:''}
+    <div class="fcard" id="topcard">
+      <div class="stamp yes" id="styes">Помню</div><div class="stamp no" id="stno">Не помню</div>
+      <div class="qlabel">Вспомни сорт и стиль</div>
+      <div class="wname">${esc(w.name)}</div>
+      <div class="wmeta">${esc(w.region)}${w.year?' · '+esc(w.year):''} · ${esc(w.cat)}</div>
+      ${deckOpen?`<div class="reveal">${wineFull(w,true)}</div>`:`<div class="hint">нажми — ответ · свайп — оценка</div>`}
+    </div>
+  </div>
+  <div class="swipebtns">
+    <button class="sb no" onclick="answerSwipe(false)">✕ Не помню</button>
+    <button class="sb flip" onclick="deckOpen=!deckOpen;render()">Ответ</button>
+    <button class="sb yes" onclick="answerSwipe(true)">✓ Помню</button>
+  </div>`;
+  attachSwipe(document.getElementById('topcard'));
+}
+window.answerSwipe=(ok,skipAnim)=>{
+  const card=document.getElementById('topcard');
+  record(deck[deckPos],ok);
+  if(ok)deckRes.ok++;else deckRes.no++;
+  if(card&&!skipAnim){
+    card.style.transition='transform .3s, opacity .3s';
+    card.style.transform=`translateX(${ok?480:-480}px) rotate(${ok?18:-18}deg)`;
+    card.style.opacity='0';
+    setTimeout(()=>{deckPos++;deckOpen=false;render()},240);
+  }else{deckPos++;deckOpen=false;render()}
+};
+function attachSwipe(el){
+  if(!el)return;
+  let sx=0,sy=0,dx=0,drag=false,moved=false;
+  const start=(x,y)=>{sx=x;sy=y;drag=true;moved=false;el.style.transition='none'};
+  const move=(x,y)=>{
+    if(!drag)return;
+    dx=x-sx;const dy=y-sy;
+    if(Math.abs(dx)>8)moved=true;
+    if(Math.abs(dx)<Math.abs(dy))return;
+    el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;
+    const yes=document.getElementById('styes'),no=document.getElementById('stno');
+    if(yes)yes.style.opacity=Math.max(0,Math.min(1,dx/90));
+    if(no)no.style.opacity=Math.max(0,Math.min(1,-dx/90));
+  };
+  const end=()=>{
+    if(!drag)return;drag=false;
+    if(dx>110){answerSwipe(true,true);animateOut(el,1);return}
+    if(dx<-110){answerSwipe(false,true);animateOut(el,-1);return}
+    el.style.transition='transform .25s';el.style.transform='';
+    const yes=document.getElementById('styes'),no=document.getElementById('stno');
+    if(yes)yes.style.opacity=0;if(no)no.style.opacity=0;
+    dx=0;
+  };
+  function animateOut(){}
+  el.addEventListener('touchstart',e=>start(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+  el.addEventListener('touchmove',e=>{move(e.touches[0].clientX,e.touches[0].clientY);if(Math.abs(dx)>Math.abs(e.touches[0].clientY-sy))e.preventDefault()},{passive:false});
+  el.addEventListener('touchend',end);
+  el.addEventListener('mousedown',e=>start(e.clientX,e.clientY));
+  window.addEventListener('mousemove',e=>move(e.clientX,e.clientY));
+  window.addEventListener('mouseup',end);
+  el.addEventListener('click',()=>{if(!moved){deckOpen=!deckOpen;render()}});
+}
+
+/* ---- quiz ---- */
+let QZ=[],qPos=0,qDone=false,qResults=[];
+const pick=(arr,n)=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+window.buildQuiz=()=>{
+  const qs=[];
+  const wg=WINES.filter(w=>w.grapes),wr=WINES.filter(w=>w.region),ww=WINES.filter(w=>w.wow),wst=WINES.filter(w=>w.style),wp=WINES.filter(w=>w.p3);
+  const mk=(w,type)=>{
+    if(type==='grape'){
+      const opts=pick([...new Set(wg.filter(x=>x.id!==w.id&&x.grapes!==w.grapes).map(x=>x.grapes))],3);
+      return {id:w.id,q:`Какой сорт у «${w.name}»?`,opts:pick([w.grapes,...opts],4),a:w.grapes};
+    }
+    if(type==='region'){
+      const opts=pick([...new Set(wr.filter(x=>x.id!==w.id&&x.region!==w.region).map(x=>x.region))],3);
+      return {id:w.id,q:`Откуда «${w.name}»?`,opts:pick([w.region,...opts],4),a:w.region};
+    }
+    if(type==='style'){
+      const opts=pick(wst.filter(x=>x.id!==w.id&&x.ci===w.ci).map(x=>x.name),3);
+      if(opts.length<3)return null;
+      return {id:w.id,q:'Какое вино описано?',ctx:w.style,opts:pick([w.name,...opts],4),a:w.name};
+    }
+    if(type==='wow'){
+      const opts=pick(ww.filter(x=>x.id!==w.id&&x.ci===w.ci).map(x=>x.name),3);
+      if(opts.length<3)return null;
+      return {id:w.id,q:'О каком вине этот факт?',ctx:w.wow,opts:pick([w.name,...opts],4),a:w.name};
+    }
+    const opts=pick([...new Set(wp.filter(x=>x.id!==w.id&&x.p3!==w.p3).map(x=>x.p3))],3);
+    return {id:w.id,q:`Сколько стоит бутылка «${w.name}»?`,opts:pick([w.p3,...opts],4).map(fmt),a:fmt(w.p3)};
+  };
+  const types=['grape','grape','grape','region','region','style','style','wow','wow','price'];
+  const used=new Set();
+  for(const t of pick(types,10)){
+    const pool={grape:wg,region:wr,style:wst,wow:ww,price:wp}[t].filter(w=>!used.has(w.id));
+    if(!pool.length)continue;
+    const w=pick(pool,1)[0];
+    const q=mk(w,t);
+    if(q){used.add(w.id);qs.push(q)}
+  }
+  QZ=qs;qPos=0;qDone=false;qResults=[];
+};
+function renderQuiz(){
+  if(qPos>=QZ.length){
+    const ok=qResults.filter(Boolean).length;
+    app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
+    <div class="bigres fade"><div class="n">${ok}/${QZ.length}</div><div class="t">${ok>=8?'Красавчик! 🍾':ok>=5?'Неплохо, но есть куда расти':'Надо повторить карту 😅'}</div>
+    <button class="btn" onclick="buildQuiz();render()">Ещё квиз</button><div style="height:10px"></div>
+    <button class="btn ghost" onclick="testView=null;render()">К тестам</button></div>`;
+    return;
+  }
+  const q=QZ[qPos];
+  const prog=QZ.map((_,i)=>`<i class="${i<qResults.length?(qResults[i]?'good':'badd'):''}"></i>`).join('');
+  app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
+  <div class="qprog">${prog}</div>
+  <div class="qq fade">${esc(q.q)}</div>
+  ${q.ctx?`<div class="qcontext fade">${esc(q.ctx.length>320?q.ctx.slice(0,320)+'…':q.ctx)}</div>`:''}
+  <div id="opts">${q.opts.map((o,i)=>`<button class="opt fade" onclick="answerQuiz(${i})">${esc(o)}</button>`).join('')}</div>`;
+}
+window.answerQuiz=i=>{
+  const q=QZ[qPos];
+  const ok=q.opts[i]===q.a;
+  record(q.id,ok);
+  qResults.push(ok);
+  document.querySelectorAll('#opts .opt').forEach((b,j)=>{
+    b.onclick=null;
+    if(q.opts[j]===q.a)b.classList.add('right');
+    else if(j===i)b.classList.add('wrong');
+  });
+  setTimeout(()=>{qPos++;render()},ok?600:1400);
+};
+
+/* ---- match ---- */
+let mPairs=[],mSelL=-1,mSelR=-1,mDone=0,mRight=[];
+window.buildMatch=()=>{
+  const ws=pick(WINES.filter(w=>w.grapes&&w.grapes.length<60),5);
+  mPairs=ws.map(w=>({id:w.id,name:w.name,g:w.grapes}));
+  mRight=pick(mPairs.map((p,i)=>i),mPairs.length);
+  mSelL=-1;mSelR=-1;mDone=0;
+};
+function renderMatch(){
+  if(mDone>=mPairs.length){
+    app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
+    <div class="bigres fade"><div class="n">🔗</div><div class="t">Все пары собраны!</div>
+    <button class="btn" onclick="buildMatch();render()">Ещё раунд</button><div style="height:10px"></div>
+    <button class="btn ghost" onclick="testView=null;render()">К тестам</button></div>`;
+    return;
+  }
+  app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
+  <h1 style="font-size:18px">Соедини вино и сорт</h1><div class="sub">выбери слева, потом справа</div>
+  <div class="mcols">
+    <div>${mPairs.map((p,i)=>`<div class="mitem ${mSelL===i?'sel':''}" data-done="L${i}" id="L${i}" onclick="mTap('L',${i})" style="margin-bottom:10px">${esc(p.name)}</div>`).join('')}</div>
+    <div>${mRight.map((pi,i)=>`<div class="mitem ${mSelR===i?'sel':''}" id="R${i}" onclick="mTap('R',${i})" style="margin-bottom:10px">${esc(mPairs[pi].g)}</div>`).join('')}</div>
+  </div>`;
+  // restore done state
+  mPairs.forEach((p,i)=>{if(p.ok){document.getElementById('L'+i).classList.add('done')}});
+  mRight.forEach((pi,i)=>{if(mPairs[pi].ok){document.getElementById('R'+i).classList.add('done')}});
+}
+window.mTap=(side,i)=>{
+  if(side==='L')mSelL=mSelL===i?-1:i;else mSelR=mSelR===i?-1:i;
+  if(mSelL>=0&&mSelR>=0){
+    const l=mSelL,r=mSelR,okPair=mRight[r]===l;
+    record(mPairs[l].id,okPair);
+    if(okPair){mPairs[l].ok=true;mDone++;mSelL=-1;mSelR=-1;render()}
+    else{
+      const el=document.getElementById('R'+r),el2=document.getElementById('L'+l);
+      if(el)el.classList.add('err');if(el2)el2.classList.add('err');
+      mSelL=-1;mSelR=-1;
+      setTimeout(render,380);
+      return;
+    }
+  }else render();
+};
+
+/* ============ boot ============ */
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
