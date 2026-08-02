@@ -155,12 +155,22 @@ const CATS=WINE_DATA.map(c=>c.cat);
 const fmt=n=>n==null?'':n.toLocaleString('ru-RU')+' ₽';
 const esc=s=>s?String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'):'';
 
-/* ============ state ============ */
-const KEY='wineapp_v1';
-let S;
-try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
-S.w=S.w||{}; S.days=S.days||{}; S.quiz=S.quiz||[];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* ============ state (профиль на пользователя) ============ */
+let USER=null,S=null,KEY=null;
+function loadState(name){
+  USER=name;KEY='wineapp_v1_'+name.toLowerCase();
+  try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+  S.w=S.w||{};S.days=S.days||{};
+  // одноразовый перенос старого прогресса (до появления профилей)
+  try{
+    if(!localStorage.getItem('wineapp_migr')&&localStorage.getItem('wineapp_v1')){
+      const old=JSON.parse(localStorage.getItem('wineapp_v1'));
+      if(old&&old.w&&!Object.keys(S.w).length){S.w=old.w;S.days=old.days||{}}
+      localStorage.setItem('wineapp_migr','1');
+    }
+  }catch(e){}
+}
+const save=()=>{try{if(KEY)localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const st=id=>S.w[id]||(S.w[id]={b:0,c:0,x:0});
 const today=()=>new Date().toISOString().slice(0,10);
 function record(id,ok){
@@ -171,26 +181,75 @@ function record(id,ok){
   save();
 }
 
-/* ============ phrases ============ */
-const PHRASES=[
- 'все ты выучишь, пупс',
- 'не панируем, все успеем. Я помогу)',
- 'Мышь ты крутая, ты все это выучишь, и шкаф разберем и с видосом решим.'
-];
-const phrase=()=>PHRASES[Math.floor(Math.random()*PHRASES.length)];
-const phraseBox=()=>`<div class="panel fade" style="border-color:var(--gold);background:linear-gradient(160deg,var(--card2),var(--card))"><div style="font-size:14.5px;line-height:1.5">💌 ${esc(phrase())}</div></div>`;
+/* ============ phrases (расшифровываются только для особого юзера) ============ */
+const ENC={"u":"ElinaMilashka","iv":"CY634IbAUHbBaNfW","ct":"pvtnC5H8JpszCF9D+9GgaNCfQZZsz1l+HOntIMPLZsIY6KDWRTulw+DRj4ee12K7Xmes6Oa7RpaK+kBOdbGyZPQAP42iV3dD49ftG2FClPMLdoIv96lagXWxjkUwTdvbYqaZRSXXlGK8Rf5vJ0zCAkImd1yU+57Mh/bB3usY/GSU91rlONDIM2O6z1nq8RKy+UcDx4YJAcWDEWvJPOa3CgfaLUByrs8QhKvpObcW/AhngkMVO4MbOZG0tGSOROSaJYqZ87r/xyOG06tEw8ha2Mx0kk+hCJpamvtgd6HAgoseXdIbco/S4heIxRjepmrPpAAW4hFq"};
+const b2a=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function tryDecrypt(pass){
+  try{
+    const enc=new TextEncoder();
+    const km=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('wine:'+ENC.u),iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b2a(ENC.iv)},key,b2a(ENC.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }catch(e){return null}
+}
+async function sha(s){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wine:'+s));return btoa(String.fromCharCode(...new Uint8Array(d)))}
+const phraseBox=()=>(S&&S.ph&&S.ph.length)?`<div class="panel fade" style="border-color:var(--gold);background:linear-gradient(160deg,var(--card2),var(--card))"><div style="font-size:14.5px;line-height:1.5">💌 ${esc(S.ph[Math.floor(Math.random()*S.ph.length)])}</div></div>`:'';
 
 /* ============ router ============ */
 const app=document.getElementById('app');
 let tab='stats', learnView=null, testView=null;
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{tab=t.dataset.tab;learnView=null;testView=null;render()});
 function render(){
+  if(!USER)return renderLogin();
+  document.getElementById('tabbar').style.display='';
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===tab));
   window.scrollTo(0,0);
   if(tab==='stats')renderStats();
   else if(tab==='learn')renderLearn();
   else renderTest();
 }
+
+/* ============ LOGIN ============ */
+function renderLogin(){
+  document.getElementById('tabbar').style.display='none';
+  app.innerHTML=`<div style="padding-top:12vh;text-align:center" class="fade">
+    <div style="font-size:56px">🍷</div>
+    <h1 style="margin:10px 0 4px">Винная карта</h1>
+    <div class="sub">введи имя и пароль.<br>Новое имя — это и есть регистрация.</div>
+    <div style="max-width:320px;margin:18px auto 0;text-align:left">
+      <input id="lg-name" placeholder="Имя" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--txt);font-size:15px;margin-bottom:10px;-webkit-user-select:auto;user-select:auto" autocapitalize="off">
+      <input id="lg-pass" type="password" placeholder="Пароль" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--txt);font-size:15px;margin-bottom:6px;-webkit-user-select:auto;user-select:auto">
+      <div id="lg-err" style="color:var(--bad);font-size:13px;min-height:20px;padding:2px"></div>
+      <button class="btn" id="lg-btn">Войти</button>
+    </div></div>`;
+  const go=async()=>{
+    const n=document.getElementById('lg-name').value.trim();
+    const p=document.getElementById('lg-pass').value;
+    const err=m=>document.getElementById('lg-err').textContent=m;
+    if(!n)return err('Введи имя');
+    if(!p)return err('Введи пароль');
+    let users={};try{users=JSON.parse(localStorage.getItem('wineapp_users')||'{}')}catch(e){}
+    const nl=n.toLowerCase();
+    document.getElementById('lg-btn').textContent='Секунду…';
+    if(nl===ENC.u.toLowerCase()){
+      const ph=await tryDecrypt(p);
+      if(!ph){document.getElementById('lg-btn').textContent='Войти';return err('Неверный пароль')}
+      users[nl]=1;loadState(ENC.u);S.ph=ph;
+    }else{
+      const hh=await sha(p);
+      if(users[nl]&&users[nl]!==hh){document.getElementById('lg-btn').textContent='Войти';return err('Неверный пароль')}
+      users[nl]=hh;loadState(n);
+    }
+    save();
+    localStorage.setItem('wineapp_users',JSON.stringify(users));
+    localStorage.setItem('wineapp_user',USER);
+    render();
+  };
+  document.getElementById('lg-btn').onclick=go;
+  document.getElementById('lg-pass').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+window.logout=()=>{localStorage.removeItem('wineapp_user');USER=null;S=null;KEY=null;render()};
 
 /* ============ STATS ============ */
 function renderStats(){
@@ -221,7 +280,7 @@ function renderStats(){
   const mx=Math.max(1,...days.map(x=>x.a));
   const chart=days.map(x=>`<div class="c"><div class="b" style="height:${x.a/mx*100}%;${x.a?'':'background:#2e1a27'}"></div><div class="d">${x.lbl}</div></div>`).join('');
   const answered=Object.values(S.w).filter(s=>s.c+s.x>0).length;
-  app.innerHTML=`<h1>Винная карта</h1><div class="sub">${n} позиций · твой прогресс</div>
+  app.innerHTML=`<h1>Винная карта</h1><div class="sub">${esc(USER)} · ${n} позиций · <span style="color:var(--acc);cursor:pointer" onclick="logout()">выйти</span></div>
   ${phraseBox()}
   <div class="panel fade"><div id="hero">${ring}<div><div class="big">${learned} <small style="font-size:15px;color:var(--dim)">из ${n}</small></div><div class="cap">выучено уверенно<br>${familiar} — на подходе</div></div></div></div>
   <div class="tiles fade">
@@ -514,6 +573,8 @@ window.mTap=(side,i)=>{
 };
 
 /* ============ boot ============ */
+const savedUser=localStorage.getItem('wineapp_user');
+if(savedUser)loadState(savedUser);
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
