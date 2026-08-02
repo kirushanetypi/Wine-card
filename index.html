@@ -182,7 +182,7 @@ function record(id,ok){
 }
 
 /* ============ phrases (расшифровываются только для особого юзера) ============ */
-const ENC={"u":"ElinaMilashka","iv":"CY634IbAUHbBaNfW","ct":"pvtnC5H8JpszCF9D+9GgaNCfQZZsz1l+HOntIMPLZsIY6KDWRTulw+DRj4ee12K7Xmes6Oa7RpaK+kBOdbGyZPQAP42iV3dD49ftG2FClPMLdoIv96lagXWxjkUwTdvbYqaZRSXXlGK8Rf5vJ0zCAkImd1yU+57Mh/bB3usY/GSU91rlONDIM2O6z1nq8RKy+UcDx4YJAcWDEWvJPOa3CgfaLUByrs8QhKvpObcW/AhngkMVO4MbOZG0tGSOROSaJYqZ87r/xyOG06tEw8ha2Mx0kk+hCJpamvtgd6HAgoseXdIbco/S4heIxRjepmrPpAAW4hFq"};
+const ENC={"u":"ElinaElina","iv":"yU/2FaR2liuGcg1J","ct":"Sn1vvL1/kivkBZDOHGx3zU1O1KcJaX/ANAj0DFcByaeV10NqXtDTYaB1xD5pxQpsRIuGyCwcMaZTbVDdu6FDDxoTtZ+loaZhZIeu19Ps9KHjhrUjkTeMC0AX+Fwmq3V+fW60bK2FOcr2/LObD9G8dz85DTpCeEae33CRVpnv3OxxzspAcDGY0oWj/0oX9H9eNWGXCN6ZSfAw/1MZ2OS9Sb6ArO3fY5bpO8El1DaUkiaNHifRv2J6pyppJ7M4Szzp+P47y6zWa69mSUtm3xbeM97WXs7GO+fdFLsB9B57J3FjmCbSgR9cDSD4zbovfgwYuuDcGsev"};
 const b2a=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function tryDecrypt(pass){
   try{
