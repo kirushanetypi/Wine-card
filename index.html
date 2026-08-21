@@ -27,19 +27,16 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 h1{font-size:22px;font-weight:700;margin-bottom:2px}
 .sub{color:var(--dim);font-size:13px;margin-bottom:16px}
 .hidden{display:none!important}
-/* tab bar */
 #tabbar{position:fixed;bottom:0;left:0;right:0;background:rgba(21,10,16,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 8px calc(var(--sab) + 8px);z-index:50}
 .tab{flex:1;text-align:center;color:var(--dim2);font-size:10.5px;cursor:pointer;padding:4px 0}
 .tab svg{width:24px;height:24px;display:block;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--acc)}
-/* cards & tiles */
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .tile .v{font-size:24px;font-weight:700}
 .tile .l{font-size:11.5px;color:var(--dim);margin-top:2px}
 .tile .v small{font-size:13px;color:var(--dim)}
-/* progress ring */
 #hero{display:flex;align-items:center;gap:18px}
 #ring{width:108px;height:108px;flex-shrink:0}
 #hero .big{font-size:30px;font-weight:800}
@@ -48,7 +45,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:2px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));border-radius:4px;transition:width .5s}
 .catrow{margin-bottom:11px}
 .catrow .t{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
-.ptitle{font-size:14px;font-weight:600;margin-bottom:10px;color:var(--gold);letter-spacing:.4px;text-transform:uppercase;font-size:12px}
+.ptitle{font-weight:600;margin-bottom:10px;color:var(--gold);letter-spacing:.4px;text-transform:uppercase;font-size:12px}
 .weak .wn{font-size:14px;padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
 .weak .wn:last-child{border-bottom:0}
 .weak .wn b{font-weight:500}
@@ -58,21 +55,27 @@ h1{font-size:22px;font-weight:700;margin-bottom:2px}
 #actchart .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
 #actchart .b{background:var(--acc2);border-radius:3px 3px 0 0;min-height:2px}
 #actchart .d{font-size:8.5px;color:var(--dim2);text-align:center;margin-top:4px}
-/* buttons & chips */
-.btn{display:block;width:100%;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:600;cursor:pointer;text-align:center}
+.task{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.task:last-child{border-bottom:0;padding-bottom:0}
+.task.done .tt{text-decoration:line-through;color:var(--dim2)}
+.cbx{width:22px;height:22px;border-radius:7px;border:2px solid var(--dim2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;margin-top:1px}
+.cbx.on{background:var(--ok);border-color:var(--ok)}
+.task .tt{font-size:14.5px;line-height:1.35}
+.task .td{font-size:12.5px;color:var(--dim);margin-top:3px;line-height:1.4}
+.btn{display:block;width:100%;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:600;cursor:pointer;text-align:center;font-family:inherit}
 .btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+.btn.sm{padding:12px;font-size:14.5px}
+.btn.danger{background:rgba(217,95,95,.14);border:1px solid rgba(217,95,95,.45);color:var(--bad)}
 .btn:active{transform:scale(.98)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .chip{background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:20px;padding:7px 13px;font-size:13px;cursor:pointer}
 .chip.on{background:var(--acc2);border-color:var(--acc);color:#fff}
-/* mode menu */
 .mode{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;cursor:pointer}
 .mode:active{background:var(--card2)}
 .mode .ic{font-size:26px;width:46px;height:46px;border-radius:12px;background:var(--bg2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .mode .tt{font-size:16px;font-weight:600}
 .mode .dd{font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.35}
-/* search & list */
-#search{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--txt);font-size:15px;margin-bottom:12px;-webkit-user-select:auto;user-select:auto}
+#search{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--txt);font-size:15px;margin-bottom:12px;font-family:inherit;-webkit-user-select:auto;user-select:auto}
 #search::placeholder{color:var(--dim2)}
 .cathead{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.6px;text-transform:uppercase;margin:18px 0 8px}
 .witem{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
@@ -80,8 +83,7 @@ h1{font-size:22px;font-weight:700;margin-bottom:2px}
 .witem .n{font-size:14.5px;font-weight:600;line-height:1.3}
 .witem .r{font-size:12.5px;color:var(--dim);margin-top:3px}
 .witem .g{font-size:12px;color:var(--gold);margin-top:2px}
-/* detail modal */
-#modal{position:fixed;inset:0;background:var(--bg);z-index:100;overflow-y:auto;padding:calc(var(--sat) + 12px) 16px calc(var(--sab) + 30px)}
+#modal{position:fixed;inset:0;background:var(--bg);z-index:100;overflow-y:auto;padding:calc(var(--sat) + 12px) 16px calc(var(--sab) + 40px)}
 #modal .inner{max-width:560px;margin:0 auto}
 .back{color:var(--acc);font-size:15px;padding:6px 0 14px;cursor:pointer;display:inline-block}
 #modal h2{font-size:21px;line-height:1.25;margin-bottom:4px}
@@ -94,7 +96,6 @@ h1{font-size:22px;font-weight:700;margin-bottom:2px}
 .sect{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
 .sect .h{font-size:11.5px;font-weight:700;color:var(--gold);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
 .sect .b{font-size:14.5px;line-height:1.55;color:var(--txt);-webkit-user-select:auto;user-select:auto}
-/* flashcards / swipe */
 #deckwrap{position:relative;height:430px;margin-bottom:14px}
 .fcard{position:absolute;inset:0;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;overflow-y:auto;box-shadow:0 12px 30px rgba(0,0,0,.35)}
 .fcard.under{transform:scale(.95) translateY(10px);opacity:.6}
@@ -108,35 +109,50 @@ h1{font-size:22px;font-weight:700;margin-bottom:2px}
 .stamp.yes{right:18px;color:var(--ok);border-color:var(--ok)}
 .stamp.no{left:18px;color:var(--bad);border-color:var(--bad);transform:rotate(14deg)}
 .swipebtns{display:flex;gap:12px;margin-bottom:10px}
-.sb{flex:1;padding:14px;border-radius:14px;font-size:15px;font-weight:600;border:1px solid var(--line);cursor:pointer}
+.sb{flex:1;padding:14px;border-radius:14px;font-size:15px;font-weight:600;border:1px solid var(--line);cursor:pointer;font-family:inherit}
 .sb.no{background:rgba(217,95,95,.12);color:var(--bad);border-color:rgba(217,95,95,.4)}
 .sb.yes{background:rgba(95,184,122,.12);color:var(--ok);border-color:rgba(95,184,122,.4)}
 .sb.flip{background:var(--card2);color:var(--txt)}
 .deckinfo{text-align:center;color:var(--dim);font-size:13px;margin-bottom:10px}
-/* quiz */
 .qq{font-size:17px;font-weight:600;line-height:1.4;margin-bottom:6px}
 .qcontext{font-size:14px;color:var(--dim);line-height:1.5;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.opt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:14px;font-size:14.5px;margin-bottom:9px;cursor:pointer;line-height:1.35}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:14px;font-size:14.5px;margin-bottom:9px;cursor:pointer;line-height:1.35;font-family:inherit}
 .opt.right{background:rgba(95,184,122,.15);border-color:var(--ok)}
 .opt.wrong{background:rgba(217,95,95,.15);border-color:var(--bad)}
 .qprog{display:flex;gap:4px;margin-bottom:16px}
 .qprog i{flex:1;height:4px;border-radius:2px;background:var(--bg2)}
-.qprog i.done{background:var(--acc)}
 .qprog i.good{background:var(--ok)}
 .qprog i.badd{background:var(--bad)}
-/* match */
 .mcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mitem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px;font-size:13px;line-height:1.3;cursor:pointer;min-height:58px;display:flex;align-items:center}
 .mitem.sel{border-color:var(--acc);background:var(--card2)}
 .mitem.done{opacity:.28;pointer-events:none}
 .mitem.err{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-/* result */
 .bigres{text-align:center;padding:30px 0}
 .bigres .n{font-size:52px;font-weight:800}
 .bigres .t{color:var(--dim);margin:8px 0 24px}
 .fade{animation:fadein .3s}
 @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.fgrp{margin-bottom:12px}
+.fgrp label{display:block;font-size:11.5px;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.fgrp input,.fgrp textarea,.fgrp select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 12px;color:var(--txt);font-size:15px;font-family:inherit;-webkit-user-select:auto;user-select:auto}
+.fgrp textarea{resize:vertical;line-height:1.45}
+.fgrp .hint{font-size:11.5px;color:var(--dim2);margin-top:4px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.arow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px}
+.arow .g{flex:1;min-width:0;cursor:pointer}
+.arow .g .n{font-size:14px;font-weight:600;line-height:1.3}
+.arow .g .s{font-size:12px;color:var(--dim);margin-top:2px;line-height:1.35}
+.iconbtn{background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:9px;width:34px;height:34px;font-size:15px;cursor:pointer;flex-shrink:0;font-family:inherit}
+.iconbtn.del{color:var(--bad)}
+.optrow{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.optrow input[type=text]{flex:1;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 12px;color:var(--txt);font-size:15px;font-family:inherit;-webkit-user-select:auto;user-select:auto}
+.radio{width:26px;height:26px;border-radius:50%;border:2px solid var(--dim2);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff}
+.radio.on{background:var(--ok);border-color:var(--ok)}
+.note{font-size:12.5px;color:var(--dim);line-height:1.5;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.empty{text-align:center;color:var(--dim);font-size:14px;padding:24px 10px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -146,22 +162,71 @@ h1{font-size:22px;font-weight:700;margin-bottom:2px}
   <div class="tab" data-tab="stats"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5m6 5V7m6 9v-9"/></svg>Статистика</div>
   <div class="tab" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5V5.5M20 18v3H6.5"/></svg>Обучение</div>
   <div class="tab" data-tab="test"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Тесты</div>
+  <div class="tab" data-tab="admin" id="tab-admin" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg>Панель</div>
 </nav>
 <script>
-/* ============ data prep ============ */
-const WINES=[];
-WINE_DATA.forEach((c,ci)=>c.wines.forEach(w=>{WINES.push({...w,id:WINES.length,cat:c.cat,ci,labels:c.labels})}));
-const CATS=WINE_DATA.map(c=>c.cat);
-const fmt=n=>n==null?'':n.toLocaleString('ru-RU')+' ₽';
-const esc=s=>s?String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'):'';
+/* ================= helpers ================= */
+const esc=s=>s==null?'':String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmt=n=>(n==null||n==='')?'':Number(n).toLocaleString('ru-RU')+' ₽';
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(arr,n)=>shuffle(arr).slice(0,n);
+const nextId=arr=>arr.reduce((m,x)=>Math.max(m,x.id),-1)+1;
+const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+const numval=id=>{const v=val(id).replace(/[^\d.,]/g,'').replace(',','.');return v===''?null:Math.round(Number(v))};
 
-/* ============ state (профиль на пользователя) ============ */
+/* ================= content layer ================= */
+const CKEY='wineapp_content';
+let C=null,WINES=[],CATS=[];
+function seedContent(){
+  const cats=WINE_DATA.map((c,i)=>({id:i,name:c.cat,labels:[c.labels[0]||null,c.labels[1]||null,c.labels[2]||null]}));
+  const wines=[];let id=0;
+  WINE_DATA.forEach((c,ci)=>c.wines.forEach(w=>{
+    wines.push({id:id++,cat:ci,tag:w.tag||'',year:w.year||'',name:w.name,region:w.region||'',
+      grapes:w.grapes||'',p1:w.p1,p2:w.p2,p3:w.p3,style:w.style||'',wow:w.wow||'',maker:w.maker||'',prod:w.prod||''});
+  }));
+  return {v:1,cats,wines,questions:[],tasks:[]};
+}
+function buildIndex(){
+  CATS=C.cats;
+  WINES=C.wines.map(w=>{
+    const c=C.cats.find(x=>x.id===w.cat)||{name:'Без категории',labels:[]};
+    return Object.assign({},w,{catName:c.name,labels:c.labels||[]});
+  });
+}
+function loadContent(){
+  try{C=JSON.parse(localStorage.getItem(CKEY))}catch(e){C=null}
+  if(!C||!Array.isArray(C.cats)||!Array.isArray(C.wines)||!C.wines.length)C=seedContent();
+  C.questions=C.questions||[];C.tasks=C.tasks||[];
+  buildIndex();
+}
+function saveContent(){
+  try{localStorage.setItem(CKEY,JSON.stringify(C))}
+  catch(e){alert('Не удалось сохранить: в браузере кончилось место')}
+  buildIndex();
+}
+const winesOf=catId=>WINES.filter(w=>w.cat===catId);
+
+/* ================= admin gate ================= */
+const ENC={"u":"ElinaMilashka","iv":"WPf4qC9OYWXKwidc","ct":"8aCWMTox3EEIFMQBGpqTvYISKXmkTdtvFDqAozto"};
+const b2a=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function checkAdmin(pass){
+  try{
+    const enc=new TextEncoder();
+    const km=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('wine:'+ENC.u),iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b2a(ENC.iv)},key,b2a(ENC.ct));
+    return JSON.parse(new TextDecoder().decode(pt)).admin===true;
+  }catch(e){return false}
+}
+async function sha(s){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wine:'+s));return btoa(String.fromCharCode.apply(null,new Uint8Array(d)))}
+
+/* ================= per-user state ================= */
 let USER=null,S=null,KEY=null;
 function loadState(name){
   USER=name;KEY='wineapp_v1_'+name.toLowerCase();
   try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
-  S.w=S.w||{};S.days=S.days||{};
-  // одноразовый перенос старого прогресса (до появления профилей)
+  S.w=S.w||{};S.days=S.days||{};S.tasks=S.tasks||{};
+  delete S.ph;
   try{
     if(!localStorage.getItem('wineapp_migr')&&localStorage.getItem('wineapp_v1')){
       const old=JSON.parse(localStorage.getItem('wineapp_v1'));
@@ -174,247 +239,240 @@ const save=()=>{try{if(KEY)localStorage.setItem(KEY,JSON.stringify(S))}catch(e){
 const st=id=>S.w[id]||(S.w[id]={b:0,c:0,x:0});
 const today=()=>new Date().toISOString().slice(0,10);
 function record(id,ok){
-  const w=st(id);
-  if(ok){w.b=Math.min(5,w.b+1);w.c++}else{w.b=Math.max(0,w.b-1);w.x++}
+  if(id!=null){const w=st(id);if(ok){w.b=Math.min(5,w.b+1);w.c++}else{w.b=Math.max(0,w.b-1);w.x++}}
   const d=S.days[today()]||(S.days[today()]={a:0,c:0});
-  d.a++; if(ok)d.c++;
+  d.a++;if(ok)d.c++;
   save();
 }
 
-/* ============ phrases (расшифровываются только для особого юзера) ============ */
-const ENC={"u":"ElinaMilashka","iv":"bvW99UpLTCKaYCLA","ct":"vknwlHR24pozjR+Zj6mmtdCE5KnzOgetqyc0fI/5fGlv7jH2bNhn2pasX/KJHYBy10K3lIRMmLRgsiec1BpD+DM+awYGvykuOOcZ9/s6EVLe/025rCdRYvaOlbS8uvaZjM26+evP3YCBGW4lRf5ZYZIBActjytumSjjSCN407rQyHD2VEL3tjbBjr8oTgQPRbHQqmL7wMBAm+LMvIbBBI3OUBAt+DQZtLJgUBbzc49AKKvJpG/AvEOdAfs8huPHldH6RqYkX29v9w2qi7D0iIenHVbLiGnRcewxHbvQmwWfN954YLNR+YBcGG8Z4R+osW69zTeSO"};
-const b2a=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function tryDecrypt(pass){
-  try{
-    const enc=new TextEncoder();
-    const km=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
-    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('wine:'+ENC.u),iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
-    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b2a(ENC.iv)},key,b2a(ENC.ct));
-    return JSON.parse(new TextDecoder().decode(pt));
-  }catch(e){return null}
-}
-async function sha(s){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wine:'+s));return btoa(String.fromCharCode(...new Uint8Array(d)))}
-const phraseBox=()=>(S&&S.ph&&S.ph.length)?`<div class="panel fade" style="border-color:var(--gold);background:linear-gradient(160deg,var(--card2),var(--card))"><div style="font-size:14.5px;line-height:1.5">💌 ${esc(S.ph[Math.floor(Math.random()*S.ph.length)])}</div></div>`:'';
-
-/* ============ router ============ */
+/* ================= router ================= */
 const app=document.getElementById('app');
-let tab='stats', learnView=null, testView=null;
+let tab='stats',learnView=null,testView=null;
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{tab=t.dataset.tab;learnView=null;testView=null;render()});
 function render(){
   if(!USER)return renderLogin();
   document.getElementById('tabbar').style.display='';
+  document.getElementById('tab-admin').style.display=S.admin?'':'none';
+  if(tab==='admin'&&!S.admin)tab='stats';
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===tab));
   window.scrollTo(0,0);
   if(tab==='stats')renderStats();
   else if(tab==='learn')renderLearn();
-  else renderTest();
+  else if(tab==='test')renderTest();
+  else renderAdmin();
 }
 
-/* ============ LOGIN ============ */
+/* ================= login ================= */
 function renderLogin(){
   document.getElementById('tabbar').style.display='none';
-  app.innerHTML=`<div style="padding-top:12vh;text-align:center" class="fade">
-    <div style="font-size:56px">🍷</div>
-    <h1 style="margin:10px 0 4px">Винная карта</h1>
-    <div class="sub">введи имя и пароль.<br>Новое имя — это и есть регистрация.</div>
-    <div style="max-width:320px;margin:18px auto 0;text-align:left">
-      <input id="lg-name" placeholder="Имя" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--txt);font-size:15px;margin-bottom:10px;-webkit-user-select:auto;user-select:auto" autocapitalize="off">
-      <input id="lg-pass" type="password" placeholder="Пароль" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--txt);font-size:15px;margin-bottom:6px;-webkit-user-select:auto;user-select:auto">
-      <div id="lg-err" style="color:var(--bad);font-size:13px;min-height:20px;padding:2px"></div>
-      <button class="btn" id="lg-btn">Войти</button>
-    </div></div>`;
+  app.innerHTML='<div style="padding-top:12vh;text-align:center" class="fade">'+
+    '<div style="font-size:56px">🍷</div>'+
+    '<h1 style="margin:10px 0 4px">Винная карта</h1>'+
+    '<div class="sub">введи имя и пароль.<br>Новое имя — это и есть регистрация.</div>'+
+    '<div style="max-width:320px;margin:18px auto 0;text-align:left">'+
+    '<div class="fgrp"><input id="lg-name" placeholder="Имя" autocapitalize="off" autocomplete="username"></div>'+
+    '<div class="fgrp"><input id="lg-pass" type="password" placeholder="Пароль" autocomplete="current-password"></div>'+
+    '<div id="lg-err" style="color:var(--bad);font-size:13px;min-height:20px;padding:0 2px 4px"></div>'+
+    '<button class="btn" id="lg-btn">Войти</button></div></div>';
   const go=async()=>{
-    const n=document.getElementById('lg-name').value.trim();
-    const p=document.getElementById('lg-pass').value;
-    const err=m=>document.getElementById('lg-err').textContent=m;
+    const n=val('lg-name'),p=document.getElementById('lg-pass').value;
+    const err=m=>{document.getElementById('lg-err').textContent=m;document.getElementById('lg-btn').textContent='Войти'};
     if(!n)return err('Введи имя');
     if(!p)return err('Введи пароль');
     let users={};try{users=JSON.parse(localStorage.getItem('wineapp_users')||'{}')}catch(e){}
     const nl=n.toLowerCase();
     document.getElementById('lg-btn').textContent='Секунду…';
     if(nl===ENC.u.toLowerCase()){
-      const ph=await tryDecrypt(p);
-      if(!ph){document.getElementById('lg-btn').textContent='Войти';return err('Неверный пароль')}
-      users[nl]=1;loadState(ENC.u);S.ph=ph;
+      if(!await checkAdmin(p))return err('Неверный пароль');
+      users[nl]='*';loadState(ENC.u);S.admin=true;
     }else{
       const hh=await sha(p);
-      if(users[nl]&&users[nl]!==hh){document.getElementById('lg-btn').textContent='Войти';return err('Неверный пароль')}
-      users[nl]=hh;loadState(n);
+      if(users[nl]&&users[nl]!==hh)return err('Неверный пароль');
+      users[nl]=hh;loadState(n);S.admin=false;
     }
     save();
     localStorage.setItem('wineapp_users',JSON.stringify(users));
     localStorage.setItem('wineapp_user',USER);
-    render();
+    tab='stats';render();
   };
   document.getElementById('lg-btn').onclick=go;
   document.getElementById('lg-pass').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 window.logout=()=>{localStorage.removeItem('wineapp_user');USER=null;S=null;KEY=null;render()};
 
-/* ============ STATS ============ */
+/* ================= stats ================= */
 function renderStats(){
   const n=WINES.length;
-  let learned=0,familiar=0,tc=0,tx=0;
-  WINES.forEach(w=>{const s=S.w[w.id];if(!s)return;if(s.b>=4)learned++;else if(s.b>=2)familiar++;tc+=s.c;tx+=s.x});
-  const pct=Math.round(learned/n*100);
-  const acc=(tc+tx)?Math.round(tc/(tc+tx)*100):0;
-  // streak
+  let learned=0,familiar=0;
+  WINES.forEach(w=>{const s=S.w[w.id];if(!s)return;if(s.b>=4)learned++;else if(s.b>=2)familiar++});
+  const pct=n?Math.round(learned/n*100):0;
+  let ta=0,tc=0;Object.values(S.days).forEach(d=>{ta+=d.a;tc+=d.c});
+  const acc=ta?Math.round(tc/ta*100):0;
   let streak=0,d=new Date();
-  for(;;){const k=d.toISOString().slice(0,10);if(S.days[k]&&S.days[k].a>0){streak++;d.setDate(d.getDate()-1)}else{if(k===today()){d.setDate(d.getDate()-1);continue}break}}
-  // ring
-  const C=2*Math.PI*46;
-  const ring=`<svg id="ring" viewBox="0 0 108 108"><circle cx="54" cy="54" r="46" fill="none" stroke="#2e1a27" stroke-width="10"/><circle cx="54" cy="54" r="46" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 54 54)"/><defs><linearGradient id="g"><stop offset="0" stop-color="#a83355"/><stop offset="1" stop-color="#d94f70"/></linearGradient></defs><text x="54" y="60" text-anchor="middle" fill="#f2e6ec" font-size="22" font-weight="700">${pct}%</text></svg>`;
-  // categories
-  const catrows=WINE_DATA.map((c,ci)=>{
-    const ws=WINES.filter(w=>w.ci===ci);
+  for(;;){const k=d.toISOString().slice(0,10);
+    if(S.days[k]&&S.days[k].a>0){streak++;d.setDate(d.getDate()-1)}
+    else{if(k===today()){d.setDate(d.getDate()-1);continue}break}}
+  const CIR=2*Math.PI*46;
+  const ring='<svg id="ring" viewBox="0 0 108 108"><circle cx="54" cy="54" r="46" fill="none" stroke="#2e1a27" stroke-width="10"/>'+
+    '<circle cx="54" cy="54" r="46" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+CIR+'" stroke-dashoffset="'+(CIR*(1-pct/100))+'" transform="rotate(-90 54 54)"/>'+
+    '<defs><linearGradient id="g"><stop offset="0" stop-color="#a83355"/><stop offset="1" stop-color="#d94f70"/></linearGradient></defs>'+
+    '<text x="54" y="60" text-anchor="middle" fill="#f2e6ec" font-size="22" font-weight="700">'+pct+'%</text></svg>';
+  const catrows=CATS.map(c=>{
+    const ws=winesOf(c.id);
     const l=ws.filter(w=>(S.w[w.id]||{}).b>=4).length;
-    return `<div class="catrow"><div class="t"><span>${esc(c.cat)}</span><span>${l}/${ws.length}</span></div><div class="bar"><i style="width:${ws.length?l/ws.length*100:0}%"></i></div></div>`;
+    return '<div class="catrow"><div class="t"><span>'+esc(c.name)+'</span><span>'+l+'/'+ws.length+'</span></div>'+
+      '<div class="bar"><i style="width:'+(ws.length?l/ws.length*100:0)+'%"></i></div></div>';
   }).join('');
-  // weak wines (answered but low box)
   const weak=WINES.filter(w=>S.w[w.id]&&(S.w[w.id].c+S.w[w.id].x)>0&&S.w[w.id].b<3)
     .sort((a,b)=>st(a.id).b-st(b.id).b).slice(0,5)
-    .map(w=>`<div class="wn"><b>${esc(w.name)}</b><span class="dots">${'●'.repeat(st(w.id).b).padEnd(5,'○').split('').map((ch,i)=>i<st(w.id).b?'<span class="f">●</span>':'○').join('')}</span></div>`).join('');
-  // activity 14 days
+    .map(w=>{let dots='';for(let i=0;i<5;i++)dots+=i<st(w.id).b?'<span class="f">●</span>':'○';
+      return '<div class="wn"><b>'+esc(w.name)+'</b><span class="dots">'+dots+'</span></div>'}).join('');
   const days=[];d=new Date();d.setDate(d.getDate()-13);
-  for(let i=0;i<14;i++){const k=d.toISOString().slice(0,10);days.push({k,a:(S.days[k]||{}).a||0,lbl:d.getDate()});d.setDate(d.getDate()+1)}
+  for(let i=0;i<14;i++){const k=d.toISOString().slice(0,10);days.push({a:(S.days[k]||{}).a||0,lbl:d.getDate()});d.setDate(d.getDate()+1)}
   const mx=Math.max(1,...days.map(x=>x.a));
-  const chart=days.map(x=>`<div class="c"><div class="b" style="height:${x.a/mx*100}%;${x.a?'':'background:#2e1a27'}"></div><div class="d">${x.lbl}</div></div>`).join('');
+  const chart=days.map(x=>'<div class="c"><div class="b" style="height:'+(x.a/mx*100)+'%;'+(x.a?'':'background:#2e1a27')+'"></div><div class="d">'+x.lbl+'</div></div>').join('');
   const answered=Object.values(S.w).filter(s=>s.c+s.x>0).length;
-  app.innerHTML=`<h1>Винная карта</h1><div class="sub">${esc(USER)} · ${n} позиций · <span style="color:var(--acc);cursor:pointer" onclick="logout()">выйти</span></div>
-  ${phraseBox()}
-  <div class="panel fade"><div id="hero">${ring}<div><div class="big">${learned} <small style="font-size:15px;color:var(--dim)">из ${n}</small></div><div class="cap">выучено уверенно<br>${familiar} — на подходе</div></div></div></div>
-  <div class="tiles fade">
-    <div class="tile"><div class="v">${acc}<small>%</small></div><div class="l">точность ответов</div></div>
-    <div class="tile"><div class="v">${streak}</div><div class="l">дней подряд</div></div>
-    <div class="tile"><div class="v">${tc+tx}</div><div class="l">всего ответов</div></div>
-    <div class="tile"><div class="v">${answered}</div><div class="l">вин в работе</div></div>
-  </div>
-  <div class="panel fade"><div class="ptitle">По категориям</div>${catrows}</div>
-  <div class="panel fade"><div class="ptitle">Активность · 2 недели</div><div id="actchart">${chart}</div></div>
-  ${weak?`<div class="panel weak fade"><div class="ptitle">Надо подтянуть</div>${weak}</div>`:''}
-  ${(tc+tx)===0?`<div class="panel fade" style="text-align:center;color:var(--dim);font-size:14px">Пройди пару тестов — тут появится статистика 🍷</div>`:''}`;
+  const tasks=C.tasks.length?'<div class="panel fade"><div class="ptitle">Задания</div>'+C.tasks.map(t=>{
+      const on=!!S.tasks[t.id];
+      return '<div class="task'+(on?' done':'')+'" onclick="toggleTask('+t.id+')"><div class="cbx'+(on?' on':'')+'">'+(on?'✓':'')+'</div>'+
+        '<div><div class="tt">'+esc(t.title)+'</div>'+(t.desc?'<div class="td">'+esc(t.desc)+'</div>':'')+'</div></div>';
+    }).join('')+'</div>':'';
+  app.innerHTML='<h1>Винная карта</h1><div class="sub">'+esc(USER)+' · '+n+' позиций · <span style="color:var(--acc);cursor:pointer" onclick="logout()">выйти</span></div>'+
+  '<div class="panel fade"><div id="hero">'+ring+'<div><div class="big">'+learned+' <small style="font-size:15px;color:var(--dim)">из '+n+'</small></div>'+
+  '<div class="cap">выучено уверенно<br>'+familiar+' — на подходе</div></div></div></div>'+
+  '<div class="tiles fade">'+
+    '<div class="tile"><div class="v">'+acc+'<small>%</small></div><div class="l">точность ответов</div></div>'+
+    '<div class="tile"><div class="v">'+streak+'</div><div class="l">дней подряд</div></div>'+
+    '<div class="tile"><div class="v">'+ta+'</div><div class="l">всего ответов</div></div>'+
+    '<div class="tile"><div class="v">'+answered+'</div><div class="l">вин в работе</div></div></div>'+
+  tasks+
+  '<div class="panel fade"><div class="ptitle">По категориям</div>'+catrows+'</div>'+
+  '<div class="panel fade"><div class="ptitle">Активность · 2 недели</div><div id="actchart">'+chart+'</div></div>'+
+  (weak?'<div class="panel weak fade"><div class="ptitle">Надо подтянуть</div>'+weak+'</div>':'')+
+  (ta===0?'<div class="panel fade" style="text-align:center;color:var(--dim);font-size:14px">Пройди пару тестов — тут появится статистика 🍷</div>':'');
 }
+window.toggleTask=id=>{S.tasks[id]=!S.tasks[id];save();renderStats()};
 
-/* ============ LEARN ============ */
-let catFilter=-1, fcIdx=0, fcOrder=[], fcOpen=false;
+/* ================= learn ================= */
+let catFilter=-1,fcIdx=0,fcOrder=[],fcOpen=false,query='';
 function renderLearn(){
   if(learnView==='cards')return renderFlash();
   if(learnView==='catalog')return renderCatalog();
-  app.innerHTML=`<h1>Обучение</h1><div class="sub">выбери режим</div>
-  <div class="mode fade" onclick="learnView='cards';fcIdx=0;buildFC();render()"><div class="ic">🃏</div><div><div class="tt">Карточки</div><div class="dd">Листай и запоминай: сорт, стиль, вау-факты, история дома</div></div></div>
-  <div class="mode fade" onclick="learnView='catalog';render()"><div class="ic">📖</div><div><div class="tt">Каталог</div><div class="dd">Вся карта с поиском — по названию, сорту, региону</div></div></div>
-  <div class="mode fade" onclick="tab='test';testView='swipe';buildDeck();render()"><div class="ic">⚡️</div><div><div class="tt">Быстрое повторение</div><div class="dd">Свайп-карточки: помнишь — вправо, нет — влево</div></div></div>`;
+  app.innerHTML='<h1>Обучение</h1><div class="sub">выбери режим</div>'+
+  '<div class="mode fade" onclick="learnView=\'cards\';fcIdx=0;buildFC();render()"><div class="ic">🃏</div><div><div class="tt">Карточки</div><div class="dd">Листай и запоминай: сорт, стиль, вау-факты, история дома</div></div></div>'+
+  '<div class="mode fade" onclick="learnView=\'catalog\';render()"><div class="ic">📖</div><div><div class="tt">Каталог</div><div class="dd">Вся карта с поиском — по названию, сорту, региону</div></div></div>'+
+  '<div class="mode fade" onclick="tab=\'test\';testView=\'swipe\';buildDeck();render()"><div class="ic">⚡️</div><div><div class="tt">Быстрое повторение</div><div class="dd">Свайп-карточки: помнишь — вправо, нет — влево</div></div></div>';
 }
-window.buildFC=()=>{fcOrder=WINES.filter(w=>catFilter<0||w.ci===catFilter).map(w=>w.id);fcOpen=false};
+window.buildFC=()=>{fcOrder=WINES.filter(w=>catFilter<0||w.cat===catFilter).map(w=>w.id);fcOpen=false;if(fcIdx>=fcOrder.length)fcIdx=0};
 function chipsHtml(cb){
-  return `<div class="chips">`+['Все',...CATS].map((c,i)=>`<div class="chip ${catFilter===i-1?'on':''}" onclick="catFilter=${i-1};${cb}">${esc(c)}</div>`).join('')+`</div>`;
+  let h='<div class="chips"><div class="chip '+(catFilter<0?'on':'')+'" onclick="catFilter=-1;'+cb+'">Все</div>';
+  CATS.forEach(c=>{h+='<div class="chip '+(catFilter===c.id?'on':'')+'" onclick="catFilter='+c.id+';'+cb+'">'+esc(c.name)+'</div>'});
+  return h+'</div>';
 }
+const byId=id=>WINES.find(w=>w.id===id);
 function wineFull(w,short){
-  return `${w.grapes?`<div class="h">Сорт</div><div>${esc(w.grapes)}</div>`:''}
-  ${w.style?`<div class="h">Стиль</div><div>${esc(w.style)}</div>`:''}
-  ${!short&&w.wow?`<div class="h">Вау-факты</div><div>${esc(w.wow)}</div>`:''}
-  ${!short&&w.maker?`<div class="h">Винодел и дом</div><div>${esc(w.maker)}</div>`:''}
-  ${!short&&w.prod?`<div class="h">Производство</div><div>${esc(w.prod)}</div>`:''}`;
+  const h=(w.grapes?'<div class="h">Сорт</div><div>'+esc(w.grapes)+'</div>':'')+
+  (w.style?'<div class="h">Стиль</div><div>'+esc(w.style)+'</div>':'')+
+  (!short&&w.wow?'<div class="h">Вау-факты</div><div>'+esc(w.wow)+'</div>':'')+
+  (!short&&w.maker?'<div class="h">Винодел и дом</div><div>'+esc(w.maker)+'</div>':'')+
+  (!short&&w.prod?'<div class="h">Производство</div><div>'+esc(w.prod)+'</div>':'');
+  return h||'<div style="color:var(--dim2);font-size:13.5px">Описание пока не заполнено</div>';
 }
 function renderFlash(){
   if(!fcOrder.length)buildFC();
-  const w=WINES[fcOrder[fcIdx]];
-  app.innerHTML=`<span class="back" onclick="learnView=null;render()">‹ Режимы</span>
-  ${chipsHtml("fcIdx=0;buildFC();render()")}
-  <div class="deckinfo">${fcIdx+1} / ${fcOrder.length} · ${esc(w.cat)}</div>
-  <div id="deckwrap"><div class="fcard fade" onclick="fcOpen=!fcOpen;render()">
-    <div class="qlabel">${esc(w.tag||'')}</div>
-    <div class="wname">${esc(w.name)}</div>
-    <div class="wmeta">${esc(w.region)}${w.year?' · '+esc(w.year):''}${w.p3?' · '+fmt(w.p3):''}</div>
-    ${fcOpen?`<div class="reveal">${wineFull(w)}</div>`:`<div class="hint">нажми, чтобы открыть</div>`}
-  </div></div>
-  <div class="swipebtns">
-    <button class="sb flip" onclick="fcIdx=(fcIdx-1+fcOrder.length)%fcOrder.length;fcOpen=false;render()">‹ Назад</button>
-    <button class="sb flip" onclick="fcIdx=(fcIdx+1)%fcOrder.length;fcOpen=false;render()">Дальше ›</button>
-  </div>`;
+  if(!fcOrder.length){app.innerHTML='<span class="back" onclick="learnView=null;render()">‹ Режимы</span>'+chipsHtml("fcIdx=0;buildFC();render()")+'<div class="empty">В этой категории пока нет вин</div>';return}
+  const w=byId(fcOrder[fcIdx]);
+  app.innerHTML='<span class="back" onclick="learnView=null;render()">‹ Режимы</span>'+
+  chipsHtml("fcIdx=0;buildFC();render()")+
+  '<div class="deckinfo">'+(fcIdx+1)+' / '+fcOrder.length+' · '+esc(w.catName)+'</div>'+
+  '<div id="deckwrap"><div class="fcard fade" onclick="fcOpen=!fcOpen;render()">'+
+    '<div class="qlabel">'+esc(w.tag||'')+'</div><div class="wname">'+esc(w.name)+'</div>'+
+    '<div class="wmeta">'+esc(w.region)+(w.year?' · '+esc(w.year):'')+(w.p3?' · '+fmt(w.p3):'')+'</div>'+
+    (fcOpen?'<div class="reveal">'+wineFull(w)+'</div>':'<div class="hint">нажми, чтобы открыть</div>')+
+  '</div></div>'+
+  '<div class="swipebtns">'+
+    '<button class="sb flip" onclick="fcIdx=(fcIdx-1+fcOrder.length)%fcOrder.length;fcOpen=false;render()">‹ Назад</button>'+
+    '<button class="sb flip" onclick="fcIdx=(fcIdx+1)%fcOrder.length;fcOpen=false;render()">Дальше ›</button></div>';
 }
-let query='';
 function renderCatalog(){
   const q=query.toLowerCase();
-  const match=w=>!q||[w.name,w.grapes,w.region,w.tag,w.cat].some(f=>f&&f.toLowerCase().includes(q));
+  const match=w=>!q||[w.name,w.grapes,w.region,w.tag,w.catName].some(f=>f&&f.toLowerCase().includes(q));
   let html='';
-  WINE_DATA.forEach((c,ci)=>{
-    const ws=WINES.filter(w=>w.ci===ci&&match(w));
+  CATS.forEach(c=>{
+    const ws=winesOf(c.id).filter(match);
     if(!ws.length)return;
-    html+=`<div class="cathead">${esc(c.cat)}</div>`+ws.map(w=>`<div class="witem" onclick="openWine(${w.id})"><div class="n">${esc(w.name)}</div><div class="r">${esc(w.region)}${w.year?' · '+esc(w.year):''}</div>${w.grapes?`<div class="g">${esc(w.grapes)}</div>`:''}</div>`).join('');
+    html+='<div class="cathead">'+esc(c.name)+'</div>'+ws.map(w=>
+      '<div class="witem" onclick="openWine('+w.id+')"><div class="n">'+esc(w.name)+'</div>'+
+      '<div class="r">'+esc(w.region)+(w.year?' · '+esc(w.year):'')+'</div>'+
+      (w.grapes?'<div class="g">'+esc(w.grapes)+'</div>':'')+'</div>').join('');
   });
-  app.innerHTML=`<span class="back" onclick="learnView=null;render()">‹ Режимы</span>
-  <input id="search" placeholder="Поиск: вино, сорт, регион…" value="${esc(query)}">
-  ${html||'<div class="sub">ничего не нашлось</div>'}`;
+  app.innerHTML='<span class="back" onclick="learnView=null;render()">‹ Режимы</span>'+
+  '<input id="search" placeholder="Поиск: вино, сорт, регион…" value="'+esc(query)+'">'+
+  (html||'<div class="empty">ничего не нашлось</div>');
   const inp=document.getElementById('search');
-  inp.oninput=e=>{query=e.target.value;renderCatalog();document.getElementById('search').focus();
-    const v=document.getElementById('search');v.setSelectionRange(v.value.length,v.value.length)};
+  inp.oninput=e=>{query=e.target.value;renderCatalog();const v=document.getElementById('search');v.focus();v.setSelectionRange(v.value.length,v.value.length)};
 }
 window.openWine=id=>{
-  const w=WINES[id];
+  const w=byId(id);
   const prices=[[w.p1,w.labels[0]],[w.p2,w.labels[1]],[w.p3,w.labels[2]]].filter(x=>x[0])
-    .map(x=>`<div class="price"><b>${fmt(x[0])}</b><span>${esc(x[1]||'')}</span></div>`).join('');
-  const sect=(h,b)=>b?`<div class="sect"><div class="h">${h}</div><div class="b">${esc(b)}</div></div>`:'';
-  document.getElementById('modalinner').innerHTML=`<span class="back" onclick="closeModal()">‹ Каталог</span>
-  <h2>${esc(w.name)}</h2><div class="meta">${esc(w.region)}${w.year?' · '+esc(w.year):''} · ${esc(w.cat)}</div>
-  ${w.tag?`<div class="tag">${esc(w.tag)}</div>`:''}
-  <div class="prices">${prices}</div>
-  ${sect('Сорт',w.grapes)}${sect('Стиль и органолептика',w.style)}${sect('Вау-факты',w.wow)}${sect('Винодел и история дома',w.maker)}${sect('Особенности производства',w.prod)}`;
+    .map(x=>'<div class="price"><b>'+fmt(x[0])+'</b><span>'+esc(x[1]||'')+'</span></div>').join('');
+  const sect=(h,b)=>b?'<div class="sect"><div class="h">'+h+'</div><div class="b">'+esc(b)+'</div></div>':'';
+  document.getElementById('modalinner').innerHTML='<span class="back" onclick="closeModal()">‹ Назад</span>'+
+  '<h2>'+esc(w.name)+'</h2><div class="meta">'+esc(w.region)+(w.year?' · '+esc(w.year):'')+' · '+esc(w.catName)+'</div>'+
+  (w.tag?'<div class="tag">'+esc(w.tag)+'</div>':'')+
+  '<div class="prices">'+prices+'</div>'+
+  (sect('Сорт',w.grapes)+sect('Стиль и органолептика',w.style)+sect('Вау-факты',w.wow)+
+  sect('Винодел и история дома',w.maker)+sect('Особенности производства',w.prod)
+  ||'<div class="empty">Описание пока не заполнено</div>');
   document.getElementById('modal').classList.remove('hidden');
   document.getElementById('modal').scrollTop=0;
 };
 window.closeModal=()=>document.getElementById('modal').classList.add('hidden');
 
-/* ============ TESTS ============ */
+/* ================= tests ================= */
 function renderTest(){
   if(testView==='swipe')return renderSwipe();
   if(testView==='quiz')return renderQuiz();
   if(testView==='match')return renderMatch();
-  app.innerHTML=`<h1>Тесты</h1><div class="sub">проверь себя — результаты идут в статистику</div>
-  <div class="mode fade" onclick="testView='swipe';buildDeck();render()"><div class="ic">👆</div><div><div class="tt">Свайпы</div><div class="dd">Вспомни сорт и стиль. Вправо — помню, влево — не помню</div></div></div>
-  <div class="mode fade" onclick="testView='quiz';buildQuiz();render()"><div class="ic">❓</div><div><div class="tt">Квиз</div><div class="dd">10 вопросов с вариантами: сорта, регионы, описания, цены</div></div></div>
-  <div class="mode fade" onclick="testView='match';buildMatch();render()"><div class="ic">🔗</div><div><div class="tt">Сопоставление</div><div class="dd">Соедини вино с его сортом винограда</div></div></div>`;
+  app.innerHTML='<h1>Тесты</h1><div class="sub">проверь себя — результаты идут в статистику</div>'+
+  '<div class="mode fade" onclick="testView=\'swipe\';buildDeck();render()"><div class="ic">👆</div><div><div class="tt">Свайпы</div><div class="dd">Вспомни сорт и стиль. Вправо — помню, влево — не помню</div></div></div>'+
+  '<div class="mode fade" onclick="testView=\'quiz\';buildQuiz();render()"><div class="ic">❓</div><div><div class="tt">Квиз</div><div class="dd">Вопросы с вариантами: сорта, регионы, описания, цены'+(C.questions.length?' + свои вопросы':'')+'</div></div></div>'+
+  '<div class="mode fade" onclick="testView=\'match\';buildMatch();render()"><div class="ic">🔗</div><div><div class="tt">Сопоставление</div><div class="dd">Соедини вино с его сортом винограда</div></div></div>';
 }
-
-/* ---- swipe deck ---- */
-let deck=[],deckPos=0,deckOpen=false,deckRes=null;
+let deck=[],deckPos=0,deckOpen=false,deckRes={ok:0,no:0};
 window.buildDeck=()=>{
-  let ws=WINES.filter(w=>w.grapes&&(catFilter<0||w.ci===catFilter));
+  let ws=WINES.filter(w=>w.grapes&&(catFilter<0||w.cat===catFilter));
   ws.sort((a,b)=>((S.w[a.id]||{b:0}).b-(S.w[b.id]||{b:0}).b)||Math.random()-.5);
-  deck=ws.slice(0,15).map(w=>w.id);
-  // shuffle
-  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  deck=shuffle(ws.slice(0,15).map(w=>w.id));
   deckPos=0;deckOpen=false;deckRes={ok:0,no:0};
 };
 function renderSwipe(){
+  if(!deck.length){app.innerHTML='<span class="back" onclick="testView=null;render()">‹ Тесты</span>'+chipsHtml("buildDeck();render()")+'<div class="empty">Нет вин с указанным сортом в этой категории</div>';return}
   if(deckPos>=deck.length){
-    app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
-    <div class="bigres fade"><div class="n">${deckRes.ok}/${deck.length}</div><div class="t">помнишь · серия закончена</div>${phraseBox()}
-    <button class="btn" onclick="buildDeck();render()">Ещё серия</button>
-    <div style="height:10px"></div>
-    <button class="btn ghost" onclick="testView=null;render()">К тестам</button></div>`;
+    app.innerHTML='<span class="back" onclick="testView=null;render()">‹ Тесты</span>'+
+    '<div class="bigres fade"><div class="n">'+deckRes.ok+'/'+deck.length+'</div><div class="t">помнишь · серия закончена</div>'+
+    '<button class="btn" onclick="buildDeck();render()">Ещё серия</button><div style="height:10px"></div>'+
+    '<button class="btn ghost" onclick="testView=null;render()">К тестам</button></div>';
     return;
   }
-  const w=WINES[deck[deckPos]];
-  const next=deckPos+1<deck.length?WINES[deck[deckPos+1]]:null;
-  app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
-  ${chipsHtml("buildDeck();render()")}
-  <div class="deckinfo">${deckPos+1} / ${deck.length}</div>
-  <div id="deckwrap">
-    ${next?`<div class="fcard under"><div class="wname">${esc(next.name)}</div></div>`:''}
-    <div class="fcard" id="topcard">
-      <div class="stamp yes" id="styes">Помню</div><div class="stamp no" id="stno">Не помню</div>
-      <div class="qlabel">Вспомни сорт и стиль</div>
-      <div class="wname">${esc(w.name)}</div>
-      <div class="wmeta">${esc(w.region)}${w.year?' · '+esc(w.year):''} · ${esc(w.cat)}</div>
-      ${deckOpen?`<div class="reveal">${wineFull(w,true)}</div>`:`<div class="hint">нажми — ответ · свайп — оценка</div>`}
-    </div>
-  </div>
-  <div class="swipebtns">
-    <button class="sb no" onclick="answerSwipe(false)">✕ Не помню</button>
-    <button class="sb flip" onclick="deckOpen=!deckOpen;render()">Ответ</button>
-    <button class="sb yes" onclick="answerSwipe(true)">✓ Помню</button>
-  </div>`;
+  const w=byId(deck[deckPos]);
+  const next=deckPos+1<deck.length?byId(deck[deckPos+1]):null;
+  app.innerHTML='<span class="back" onclick="testView=null;render()">‹ Тесты</span>'+
+  chipsHtml("buildDeck();render()")+
+  '<div class="deckinfo">'+(deckPos+1)+' / '+deck.length+'</div>'+
+  '<div id="deckwrap">'+
+    (next?'<div class="fcard under"><div class="wname">'+esc(next.name)+'</div></div>':'')+
+    '<div class="fcard" id="topcard">'+
+      '<div class="stamp yes" id="styes">Помню</div><div class="stamp no" id="stno">Не помню</div>'+
+      '<div class="qlabel">Вспомни сорт и стиль</div>'+
+      '<div class="wname">'+esc(w.name)+'</div>'+
+      '<div class="wmeta">'+esc(w.region)+(w.year?' · '+esc(w.year):'')+' · '+esc(w.catName)+'</div>'+
+      (deckOpen?'<div class="reveal">'+wineFull(w,true)+'</div>':'<div class="hint">нажми — ответ · свайп — оценка</div>')+
+    '</div></div>'+
+  '<div class="swipebtns">'+
+    '<button class="sb no" onclick="answerSwipe(false)">✕ Не помню</button>'+
+    '<button class="sb flip" onclick="deckOpen=!deckOpen;render()">Ответ</button>'+
+    '<button class="sb yes" onclick="answerSwipe(true)">✓ Помню</button></div>';
   attachSwipe(document.getElementById('topcard'));
 }
 window.answerSwipe=(ok,skipAnim)=>{
@@ -423,7 +481,7 @@ window.answerSwipe=(ok,skipAnim)=>{
   if(ok)deckRes.ok++;else deckRes.no++;
   if(card&&!skipAnim){
     card.style.transition='transform .3s, opacity .3s';
-    card.style.transform=`translateX(${ok?480:-480}px) rotate(${ok?18:-18}deg)`;
+    card.style.transform='translateX('+(ok?480:-480)+'px) rotate('+(ok?18:-18)+'deg)';
     card.style.opacity='0';
     setTimeout(()=>{deckPos++;deckOpen=false;render()},240);
   }else{deckPos++;deckOpen=false;render()}
@@ -437,21 +495,20 @@ function attachSwipe(el){
     dx=x-sx;const dy=y-sy;
     if(Math.abs(dx)>8)moved=true;
     if(Math.abs(dx)<Math.abs(dy))return;
-    el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;
+    el.style.transform='translateX('+dx+'px) rotate('+(dx/22)+'deg)';
     const yes=document.getElementById('styes'),no=document.getElementById('stno');
     if(yes)yes.style.opacity=Math.max(0,Math.min(1,dx/90));
     if(no)no.style.opacity=Math.max(0,Math.min(1,-dx/90));
   };
   const end=()=>{
     if(!drag)return;drag=false;
-    if(dx>110){answerSwipe(true,true);animateOut(el,1);return}
-    if(dx<-110){answerSwipe(false,true);animateOut(el,-1);return}
+    if(dx>110){answerSwipe(true,true);return}
+    if(dx<-110){answerSwipe(false,true);return}
     el.style.transition='transform .25s';el.style.transform='';
     const yes=document.getElementById('styes'),no=document.getElementById('stno');
     if(yes)yes.style.opacity=0;if(no)no.style.opacity=0;
     dx=0;
   };
-  function animateOut(){}
   el.addEventListener('touchstart',e=>start(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
   el.addEventListener('touchmove',e=>{move(e.touches[0].clientX,e.touches[0].clientY);if(Math.abs(dx)>Math.abs(e.touches[0].clientY-sy))e.preventDefault()},{passive:false});
   el.addEventListener('touchend',end);
@@ -460,62 +517,71 @@ function attachSwipe(el){
   window.addEventListener('mouseup',end);
   el.addEventListener('click',()=>{if(!moved){deckOpen=!deckOpen;render()}});
 }
-
-/* ---- quiz ---- */
-let QZ=[],qPos=0,qDone=false,qResults=[];
-const pick=(arr,n)=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+let QZ=[],qPos=0,qResults=[];
 window.buildQuiz=()=>{
-  const qs=[];
-  const wg=WINES.filter(w=>w.grapes),wr=WINES.filter(w=>w.region),ww=WINES.filter(w=>w.wow),wst=WINES.filter(w=>w.style),wp=WINES.filter(w=>w.p3);
+  const custom=C.questions.filter(q=>q.q&&q.opts.filter(o=>o&&o.trim()).length>=2).map(q=>{
+    const opts=q.opts.filter(o=>o&&o.trim());
+    return {id:null,q:q.q,ctx:q.ctx,opts:shuffle(opts),a:q.opts[q.ai]};
+  });
+  const wg=WINES.filter(w=>w.grapes),wr=WINES.filter(w=>w.region),ww=WINES.filter(w=>w.wow),
+        wst=WINES.filter(w=>w.style),wp=WINES.filter(w=>w.p3);
   const mk=(w,type)=>{
     if(type==='grape'){
-      const opts=pick([...new Set(wg.filter(x=>x.id!==w.id&&x.grapes!==w.grapes).map(x=>x.grapes))],3);
-      return {id:w.id,q:`Какой сорт у «${w.name}»?`,opts:pick([w.grapes,...opts],4),a:w.grapes};
+      const o=pick([...new Set(wg.filter(x=>x.id!==w.id&&x.grapes!==w.grapes).map(x=>x.grapes))],3);
+      if(o.length<2)return null;
+      return {id:w.id,q:'Какой сорт у «'+w.name+'»?',opts:shuffle([w.grapes].concat(o)),a:w.grapes};
     }
     if(type==='region'){
-      const opts=pick([...new Set(wr.filter(x=>x.id!==w.id&&x.region!==w.region).map(x=>x.region))],3);
-      return {id:w.id,q:`Откуда «${w.name}»?`,opts:pick([w.region,...opts],4),a:w.region};
+      const o=pick([...new Set(wr.filter(x=>x.id!==w.id&&x.region!==w.region).map(x=>x.region))],3);
+      if(o.length<2)return null;
+      return {id:w.id,q:'Откуда «'+w.name+'»?',opts:shuffle([w.region].concat(o)),a:w.region};
     }
     if(type==='style'){
-      const opts=pick(wst.filter(x=>x.id!==w.id&&x.ci===w.ci).map(x=>x.name),3);
-      if(opts.length<3)return null;
-      return {id:w.id,q:'Какое вино описано?',ctx:w.style,opts:pick([w.name,...opts],4),a:w.name};
+      const o=pick(wst.filter(x=>x.id!==w.id&&x.cat===w.cat).map(x=>x.name),3);
+      if(o.length<2)return null;
+      return {id:w.id,q:'Какое вино описано?',ctx:w.style,opts:shuffle([w.name].concat(o)),a:w.name};
     }
     if(type==='wow'){
-      const opts=pick(ww.filter(x=>x.id!==w.id&&x.ci===w.ci).map(x=>x.name),3);
-      if(opts.length<3)return null;
-      return {id:w.id,q:'О каком вине этот факт?',ctx:w.wow,opts:pick([w.name,...opts],4),a:w.name};
+      const o=pick(ww.filter(x=>x.id!==w.id&&x.cat===w.cat).map(x=>x.name),3);
+      if(o.length<2)return null;
+      return {id:w.id,q:'О каком вине этот факт?',ctx:w.wow,opts:shuffle([w.name].concat(o)),a:w.name};
     }
-    const opts=pick([...new Set(wp.filter(x=>x.id!==w.id&&x.p3!==w.p3).map(x=>x.p3))],3);
-    return {id:w.id,q:`Сколько стоит бутылка «${w.name}»?`,opts:pick([w.p3,...opts],4).map(fmt),a:fmt(w.p3)};
+    const o=pick([...new Set(wp.filter(x=>x.id!==w.id&&x.p3!==w.p3).map(x=>x.p3))],3);
+    if(o.length<2)return null;
+    return {id:w.id,q:'Сколько стоит бутылка «'+w.name+'»?',opts:shuffle([w.p3].concat(o)).map(fmt),a:fmt(w.p3)};
   };
-  const types=['grape','grape','grape','region','region','style','style','wow','wow','price'];
+  const qs=pick(custom,Math.min(custom.length,4));
+  const types=shuffle(['grape','grape','grape','region','region','style','style','wow','wow','price']);
   const used=new Set();
-  for(const t of pick(types,10)){
+  for(const t of types){
+    if(qs.length>=10)break;
     const pool={grape:wg,region:wr,style:wst,wow:ww,price:wp}[t].filter(w=>!used.has(w.id));
     if(!pool.length)continue;
     const w=pick(pool,1)[0];
     const q=mk(w,t);
     if(q){used.add(w.id);qs.push(q)}
   }
-  QZ=qs;qPos=0;qDone=false;qResults=[];
+  QZ=shuffle(qs);qPos=0;qResults=[];
 };
 function renderQuiz(){
+  if(!QZ.length){app.innerHTML='<span class="back" onclick="testView=null;render()">‹ Тесты</span><div class="empty">Слишком мало данных для квиза.<br>Добавь вина или свои вопросы.</div>';return}
   if(qPos>=QZ.length){
     const ok=qResults.filter(Boolean).length;
-    app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
-    <div class="bigres fade"><div class="n">${ok}/${QZ.length}</div><div class="t">${ok>=8?'Красавчик! 🍾':ok>=5?'Неплохо, но есть куда расти':'Надо повторить карту 😅'}</div>${phraseBox()}
-    <button class="btn" onclick="buildQuiz();render()">Ещё квиз</button><div style="height:10px"></div>
-    <button class="btn ghost" onclick="testView=null;render()">К тестам</button></div>`;
+    const share=ok/QZ.length;
+    app.innerHTML='<span class="back" onclick="testView=null;render()">‹ Тесты</span>'+
+    '<div class="bigres fade"><div class="n">'+ok+'/'+QZ.length+'</div>'+
+    '<div class="t">'+(share>=.8?'Отличный результат 🍾':share>=.5?'Неплохо, но есть куда расти':'Надо повторить карту')+'</div>'+
+    '<button class="btn" onclick="buildQuiz();render()">Ещё квиз</button><div style="height:10px"></div>'+
+    '<button class="btn ghost" onclick="testView=null;render()">К тестам</button></div>';
     return;
   }
   const q=QZ[qPos];
-  const prog=QZ.map((_,i)=>`<i class="${i<qResults.length?(qResults[i]?'good':'badd'):''}"></i>`).join('');
-  app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
-  <div class="qprog">${prog}</div>
-  <div class="qq fade">${esc(q.q)}</div>
-  ${q.ctx?`<div class="qcontext fade">${esc(q.ctx.length>320?q.ctx.slice(0,320)+'…':q.ctx)}</div>`:''}
-  <div id="opts">${q.opts.map((o,i)=>`<button class="opt fade" onclick="answerQuiz(${i})">${esc(o)}</button>`).join('')}</div>`;
+  const prog=QZ.map((_,i)=>'<i class="'+(i<qResults.length?(qResults[i]?'good':'badd'):'')+'"></i>').join('');
+  app.innerHTML='<span class="back" onclick="testView=null;render()">‹ Тесты</span>'+
+  '<div class="qprog">'+prog+'</div>'+
+  '<div class="qq fade">'+esc(q.q)+'</div>'+
+  (q.ctx?'<div class="qcontext fade">'+esc(q.ctx.length>320?q.ctx.slice(0,320)+'…':q.ctx)+'</div>':'')+
+  '<div id="opts">'+q.opts.map((o,i)=>'<button class="opt fade" onclick="answerQuiz('+i+')">'+esc(o)+'</button>').join('')+'</div>';
 }
 window.answerQuiz=i=>{
   const q=QZ[qPos];
@@ -529,32 +595,28 @@ window.answerQuiz=i=>{
   });
   setTimeout(()=>{qPos++;render()},ok?600:1400);
 };
-
-/* ---- match ---- */
 let mPairs=[],mSelL=-1,mSelR=-1,mDone=0,mRight=[];
 window.buildMatch=()=>{
   const ws=pick(WINES.filter(w=>w.grapes&&w.grapes.length<60),5);
   mPairs=ws.map(w=>({id:w.id,name:w.name,g:w.grapes}));
-  mRight=pick(mPairs.map((p,i)=>i),mPairs.length);
+  mRight=shuffle(mPairs.map((p,i)=>i));
   mSelL=-1;mSelR=-1;mDone=0;
 };
 function renderMatch(){
+  if(mPairs.length<2){app.innerHTML='<span class="back" onclick="testView=null;render()">‹ Тесты</span><div class="empty">Нужно минимум 2 вина с коротким названием сорта</div>';return}
   if(mDone>=mPairs.length){
-    app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
-    <div class="bigres fade"><div class="n">🔗</div><div class="t">Все пары собраны!</div>${phraseBox()}
-    <button class="btn" onclick="buildMatch();render()">Ещё раунд</button><div style="height:10px"></div>
-    <button class="btn ghost" onclick="testView=null;render()">К тестам</button></div>`;
+    app.innerHTML='<span class="back" onclick="testView=null;render()">‹ Тесты</span>'+
+    '<div class="bigres fade"><div class="n">🔗</div><div class="t">Все пары собраны!</div>'+
+    '<button class="btn" onclick="buildMatch();render()">Ещё раунд</button><div style="height:10px"></div>'+
+    '<button class="btn ghost" onclick="testView=null;render()">К тестам</button></div>';
     return;
   }
-  app.innerHTML=`<span class="back" onclick="testView=null;render()">‹ Тесты</span>
-  <h1 style="font-size:18px">Соедини вино и сорт</h1><div class="sub">выбери слева, потом справа</div>
-  <div class="mcols">
-    <div>${mPairs.map((p,i)=>`<div class="mitem ${mSelL===i?'sel':''}" data-done="L${i}" id="L${i}" onclick="mTap('L',${i})" style="margin-bottom:10px">${esc(p.name)}</div>`).join('')}</div>
-    <div>${mRight.map((pi,i)=>`<div class="mitem ${mSelR===i?'sel':''}" id="R${i}" onclick="mTap('R',${i})" style="margin-bottom:10px">${esc(mPairs[pi].g)}</div>`).join('')}</div>
-  </div>`;
-  // restore done state
-  mPairs.forEach((p,i)=>{if(p.ok){document.getElementById('L'+i).classList.add('done')}});
-  mRight.forEach((pi,i)=>{if(mPairs[pi].ok){document.getElementById('R'+i).classList.add('done')}});
+  app.innerHTML='<span class="back" onclick="testView=null;render()">‹ Тесты</span>'+
+  '<h1 style="font-size:18px">Соедини вино и сорт</h1><div class="sub">выбери слева, потом справа</div>'+
+  '<div class="mcols"><div>'+mPairs.map((p,i)=>'<div class="mitem '+(mSelL===i?'sel':'')+'" id="L'+i+'" onclick="mTap(\'L\','+i+')" style="margin-bottom:10px">'+esc(p.name)+'</div>').join('')+'</div>'+
+  '<div>'+mRight.map((pi,i)=>'<div class="mitem '+(mSelR===i?'sel':'')+'" id="R'+i+'" onclick="mTap(\'R\','+i+')" style="margin-bottom:10px">'+esc(mPairs[pi].g)+'</div>').join('')+'</div></div>';
+  mPairs.forEach((p,i)=>{if(p.ok)document.getElementById('L'+i).classList.add('done')});
+  mRight.forEach((pi,i)=>{if(mPairs[pi].ok)document.getElementById('R'+i).classList.add('done')});
 }
 window.mTap=(side,i)=>{
   if(side==='L')mSelL=mSelL===i?-1:i;else mSelR=mSelR===i?-1:i;
@@ -563,16 +625,300 @@ window.mTap=(side,i)=>{
     record(mPairs[l].id,okPair);
     if(okPair){mPairs[l].ok=true;mDone++;mSelL=-1;mSelR=-1;render()}
     else{
-      const el=document.getElementById('R'+r),el2=document.getElementById('L'+l);
-      if(el)el.classList.add('err');if(el2)el2.classList.add('err');
-      mSelL=-1;mSelR=-1;
-      setTimeout(render,380);
-      return;
+      const e1=document.getElementById('R'+r),e2=document.getElementById('L'+l);
+      if(e1)e1.classList.add('err');if(e2)e2.classList.add('err');
+      mSelL=-1;mSelR=-1;setTimeout(render,380);
     }
   }else render();
 };
 
-/* ============ boot ============ */
+/* ================= ADMIN ================= */
+let aView='wines',aQuery='';
+function renderAdmin(){
+  const chips=[['wines','Вина'],['cats','Категории'],['quest','Вопросы'],['tasks','Задания'],['data','Данные']];
+  let h='<h1>Панель управления</h1><div class="sub">'+esc(USER)+' · редактируешь содержимое приложения</div>'+
+    '<div class="chips">'+chips.map(c=>'<div class="chip '+(aView===c[0]?'on':'')+'" onclick="aView=\''+c[0]+'\';render()">'+c[1]+'</div>').join('')+'</div>';
+  if(aView==='wines')h+=adminWines();
+  else if(aView==='cats')h+=adminCats();
+  else if(aView==='quest')h+=adminQuest();
+  else if(aView==='tasks')h+=adminTasks();
+  else h+=adminData();
+  app.innerHTML=h;
+  const s=document.getElementById('asearch');
+  if(s)s.oninput=e=>{aQuery=e.target.value;renderAdmin();const v=document.getElementById('asearch');v.focus();v.setSelectionRange(v.value.length,v.value.length)};
+}
+function adminWines(){
+  const q=aQuery.toLowerCase();
+  const match=w=>!q||[w.name,w.grapes,w.region,w.tag].some(f=>f&&f.toLowerCase().includes(q));
+  let h='<button class="btn sm" onclick="editWine(null)">＋ Добавить вино</button>'+
+    '<div style="height:12px"></div><input id="asearch" placeholder="Поиск по карточкам…" value="'+esc(aQuery)+'" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--txt);font-size:15px;font-family:inherit;margin-bottom:6px;-webkit-user-select:auto;user-select:auto">';
+  let total=0;
+  CATS.forEach(c=>{
+    const ws=winesOf(c.id).filter(match);
+    if(!ws.length)return;
+    total+=ws.length;
+    h+='<div class="cathead">'+esc(c.name)+' · '+ws.length+'</div>';
+    ws.forEach(w=>{
+      h+='<div class="arow"><div class="g" onclick="editWine('+w.id+')"><div class="n">'+esc(w.name)+'</div>'+
+        '<div class="s">'+esc(w.region||'—')+(w.year?' · '+esc(w.year):'')+(w.grapes?' · '+esc(w.grapes):'')+'</div></div>'+
+        '<button class="iconbtn" onclick="editWine('+w.id+')">✎</button>'+
+        '<button class="iconbtn del" onclick="delWine('+w.id+')">✕</button></div>';
+    });
+  });
+  if(!total)h+='<div class="empty">Ничего не найдено</div>';
+  return h;
+}
+window.editWine=id=>{
+  const isNew=id==null;
+  const w=isNew?{id:null,cat:(CATS[0]||{}).id,tag:'',year:'',name:'',region:'',grapes:'',p1:'',p2:'',p3:'',style:'',wow:'',maker:'',prod:''}:C.wines.find(x=>x.id===id);
+  if(!w)return;
+  const cat=CATS.find(c=>c.id===w.cat)||CATS[0]||{labels:[]};
+  const lab=cat.labels||[];
+  const f=(fid,label,v,ph)=>'<div class="fgrp"><label>'+label+'</label><input id="'+fid+'" value="'+esc(v||'')+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'></div>';
+  const ta=(fid,label,v,rows)=>'<div class="fgrp"><label>'+label+'</label><textarea id="'+fid+'" rows="'+(rows||4)+'">'+esc(v||'')+'</textarea></div>';
+  document.getElementById('modalinner').innerHTML='<span class="back" onclick="closeModal()">‹ Отмена</span>'+
+    '<h2>'+(isNew?'Новое вино':'Редактирование')+'</h2><div style="height:14px"></div>'+
+    '<div class="fgrp"><label>Категория</label><select id="e-cat">'+CATS.map(c=>'<option value="'+c.id+'"'+(c.id===w.cat?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></div>'+
+    f('e-name','Название *',w.name)+
+    '<div class="row2">'+f('e-year','Год',w.year,'2024 / NV')+f('e-tag','Хештег',w.tag,'#нежное')+'</div>'+
+    f('e-region','Регион, страна',w.region,'Бургундия, Франция')+
+    f('e-grapes','Сорт винограда',w.grapes)+
+    '<div class="fgrp"><label>Цены</label><div class="row3">'+
+      '<input id="e-p1" value="'+(w.p1==null?'':w.p1)+'" placeholder="'+esc(lab[0]||'цена 1')+'">'+
+      '<input id="e-p2" value="'+(w.p2==null?'':w.p2)+'" placeholder="'+esc(lab[1]||'цена 2')+'">'+
+      '<input id="e-p3" value="'+(w.p3==null?'':w.p3)+'" placeholder="'+esc(lab[2]||'цена 3')+'">'+
+      '</div><div class="hint">Подписи к ценам задаются в разделе «Категории». Только числа.</div></div>'+
+    ta('e-style','Стиль, органолептика',w.style)+
+    ta('e-wow','Вау-факты',w.wow)+
+    ta('e-maker','Винодел, история дома',w.maker)+
+    ta('e-prod','Особенности производства',w.prod)+
+    '<div id="e-err" style="color:var(--bad);font-size:13px;min-height:20px"></div>'+
+    '<button class="btn" onclick="saveWine('+(isNew?'null':w.id)+')">Сохранить</button>'+
+    '<div style="height:10px"></div><button class="btn ghost" onclick="closeModal()">Отмена</button>';
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modal').scrollTop=0;
+};
+window.saveWine=id=>{
+  const name=val('e-name');
+  if(!name){document.getElementById('e-err').textContent='Название обязательно';return}
+  const data={cat:Number(val('e-cat')),name:name,year:val('e-year'),region:val('e-region'),tag:val('e-tag'),
+    grapes:val('e-grapes'),p1:numval('e-p1'),p2:numval('e-p2'),p3:numval('e-p3'),
+    style:val('e-style'),wow:val('e-wow'),maker:val('e-maker'),prod:val('e-prod')};
+  if(id==null)C.wines.push(Object.assign({id:nextId(C.wines)},data));
+  else{const w=C.wines.find(x=>x.id===id);Object.assign(w,data)}
+  saveContent();closeModal();render();
+};
+window.delWine=id=>{
+  const w=C.wines.find(x=>x.id===id);
+  if(!w||!confirm('Удалить «'+w.name+'»?'))return;
+  C.wines=C.wines.filter(x=>x.id!==id);
+  saveContent();render();
+};
+function adminCats(){
+  let h='<button class="btn sm" onclick="editCat(null)">＋ Добавить категорию</button><div style="height:12px"></div>';
+  CATS.forEach((c,i)=>{
+    const n=winesOf(c.id).length;
+    h+='<div class="arow"><div class="g" onclick="editCat('+c.id+')"><div class="n">'+esc(c.name)+'</div>'+
+      '<div class="s">'+n+' вин · '+((c.labels||[]).filter(Boolean).join(' / ')||'без подписей к ценам')+'</div></div>'+
+      '<button class="iconbtn" onclick="moveCat('+i+',-1)"'+(i===0?' disabled style="opacity:.3"':'')+'>↑</button>'+
+      '<button class="iconbtn" onclick="moveCat('+i+',1)"'+(i===CATS.length-1?' disabled style="opacity:.3"':'')+'>↓</button>'+
+      '<button class="iconbtn del" onclick="delCat('+c.id+')">✕</button></div>';
+  });
+  return h;
+}
+window.moveCat=(i,d)=>{
+  const j=i+d;if(j<0||j>=C.cats.length)return;
+  const t=C.cats[i];C.cats[i]=C.cats[j];C.cats[j]=t;
+  saveContent();render();
+};
+window.editCat=id=>{
+  const isNew=id==null;
+  const c=isNew?{id:null,name:'',labels:['','','']}:C.cats.find(x=>x.id===id);
+  if(!c)return;
+  const l=c.labels||[];
+  document.getElementById('modalinner').innerHTML='<span class="back" onclick="closeModal()">‹ Отмена</span>'+
+    '<h2>'+(isNew?'Новая категория':'Категория')+'</h2><div style="height:14px"></div>'+
+    '<div class="fgrp"><label>Название *</label><input id="c-name" value="'+esc(c.name)+'"></div>'+
+    '<div class="fgrp"><label>Подписи к трём ценам</label>'+
+      '<input id="c-l1" value="'+esc(l[0]||'')+'" placeholder="напр. 1/4 бутылки" style="margin-bottom:8px">'+
+      '<input id="c-l2" value="'+esc(l[1]||'')+'" placeholder="напр. 1/2 бутылки" style="margin-bottom:8px">'+
+      '<input id="c-l3" value="'+esc(l[2]||'')+'" placeholder="напр. Бутылка">'+
+      '<div class="hint">Пустые подписи просто не показываются</div></div>'+
+    '<div id="c-err" style="color:var(--bad);font-size:13px;min-height:20px"></div>'+
+    '<button class="btn" onclick="saveCat('+(isNew?'null':c.id)+')">Сохранить</button>'+
+    '<div style="height:10px"></div><button class="btn ghost" onclick="closeModal()">Отмена</button>';
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modal').scrollTop=0;
+};
+window.saveCat=id=>{
+  const name=val('c-name');
+  if(!name){document.getElementById('c-err').textContent='Название обязательно';return}
+  const labels=[val('c-l1')||null,val('c-l2')||null,val('c-l3')||null];
+  if(id==null)C.cats.push({id:nextId(C.cats),name:name,labels:labels});
+  else{const c=C.cats.find(x=>x.id===id);c.name=name;c.labels=labels}
+  saveContent();closeModal();render();
+};
+window.delCat=id=>{
+  const n=winesOf(id).length;
+  if(n){alert('Сначала перенеси или удали '+n+' вин из этой категории');return}
+  if(!confirm('Удалить категорию?'))return;
+  C.cats=C.cats.filter(x=>x.id!==id);
+  saveContent();render();
+};
+function adminQuest(){
+  let h='<div class="note">Свои вопросы попадают в квиз вместе с автоматическими (до 4 штук за раунд).</div>'+
+    '<button class="btn sm" onclick="editQ(null)">＋ Добавить вопрос</button><div style="height:12px"></div>';
+  if(!C.questions.length)h+='<div class="empty">Пока нет своих вопросов</div>';
+  C.questions.forEach(q=>{
+    h+='<div class="arow"><div class="g" onclick="editQ('+q.id+')"><div class="n">'+esc(q.q)+'</div>'+
+      '<div class="s">Ответ: '+esc(q.opts[q.ai]||'—')+'</div></div>'+
+      '<button class="iconbtn" onclick="editQ('+q.id+')">✎</button>'+
+      '<button class="iconbtn del" onclick="delQ('+q.id+')">✕</button></div>';
+  });
+  return h;
+}
+window.editQ=id=>{
+  const isNew=id==null;
+  const q=isNew?{id:null,q:'',ctx:'',opts:['','','',''],ai:0}:C.questions.find(x=>x.id===id);
+  if(!q)return;
+  window._ai=q.ai;
+  const opts=[0,1,2,3].map(i=>'<div class="optrow"><div class="radio'+(q.ai===i?' on':'')+'" id="rad'+i+'" onclick="setAi('+i+')">'+(q.ai===i?'✓':'')+'</div>'+
+    '<input type="text" id="q-o'+i+'" value="'+esc(q.opts[i]||'')+'" placeholder="Вариант '+(i+1)+'"></div>').join('');
+  document.getElementById('modalinner').innerHTML='<span class="back" onclick="closeModal()">‹ Отмена</span>'+
+    '<h2>'+(isNew?'Новый вопрос':'Вопрос')+'</h2><div style="height:14px"></div>'+
+    '<div class="fgrp"><label>Вопрос *</label><textarea id="q-q" rows="2">'+esc(q.q)+'</textarea></div>'+
+    '<div class="fgrp"><label>Пояснение / цитата (необязательно)</label><textarea id="q-ctx" rows="3">'+esc(q.ctx||'')+'</textarea>'+
+      '<div class="hint">Показывается под вопросом серым блоком</div></div>'+
+    '<div class="fgrp"><label>Варианты — отметь правильный</label>'+opts+'</div>'+
+    '<div id="q-err" style="color:var(--bad);font-size:13px;min-height:20px"></div>'+
+    '<button class="btn" onclick="saveQ('+(isNew?'null':q.id)+')">Сохранить</button>'+
+    '<div style="height:10px"></div><button class="btn ghost" onclick="closeModal()">Отмена</button>';
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modal').scrollTop=0;
+};
+window.setAi=i=>{
+  window._ai=i;
+  [0,1,2,3].forEach(j=>{
+    const r=document.getElementById('rad'+j);
+    r.classList.toggle('on',j===i);r.textContent=j===i?'✓':'';
+  });
+};
+window.saveQ=id=>{
+  const text=val('q-q');
+  const opts=[0,1,2,3].map(i=>val('q-o'+i));
+  const err=document.getElementById('q-err');
+  if(!text){err.textContent='Введи вопрос';return}
+  if(opts.filter(Boolean).length<2){err.textContent='Нужно минимум 2 варианта';return}
+  if(!opts[window._ai]){err.textContent='Правильный вариант не заполнен';return}
+  const data={q:text,ctx:val('q-ctx'),opts:opts,ai:window._ai};
+  if(id==null)C.questions.push(Object.assign({id:nextId(C.questions)},data));
+  else Object.assign(C.questions.find(x=>x.id===id),data);
+  saveContent();closeModal();render();
+};
+window.delQ=id=>{
+  if(!confirm('Удалить вопрос?'))return;
+  C.questions=C.questions.filter(x=>x.id!==id);
+  saveContent();render();
+};
+function adminTasks(){
+  let h='<div class="note">Задания видны всем на странице «Статистика». Каждый отмечает выполнение у себя.</div>'+
+    '<button class="btn sm" onclick="editT(null)">＋ Добавить задание</button><div style="height:12px"></div>';
+  if(!C.tasks.length)h+='<div class="empty">Пока нет заданий</div>';
+  C.tasks.forEach(t=>{
+    h+='<div class="arow"><div class="g" onclick="editT('+t.id+')"><div class="n">'+esc(t.title)+'</div>'+
+      (t.desc?'<div class="s">'+esc(t.desc)+'</div>':'')+'</div>'+
+      '<button class="iconbtn" onclick="editT('+t.id+')">✎</button>'+
+      '<button class="iconbtn del" onclick="delT('+t.id+')">✕</button></div>';
+  });
+  return h;
+}
+window.editT=id=>{
+  const isNew=id==null;
+  const t=isNew?{id:null,title:'',desc:''}:C.tasks.find(x=>x.id===id);
+  if(!t)return;
+  document.getElementById('modalinner').innerHTML='<span class="back" onclick="closeModal()">‹ Отмена</span>'+
+    '<h2>'+(isNew?'Новое задание':'Задание')+'</h2><div style="height:14px"></div>'+
+    '<div class="fgrp"><label>Задание *</label><input id="t-title" value="'+esc(t.title)+'" placeholder="напр. Выучить всё игристое"></div>'+
+    '<div class="fgrp"><label>Детали (необязательно)</label><textarea id="t-desc" rows="3">'+esc(t.desc||'')+'</textarea></div>'+
+    '<div id="t-err" style="color:var(--bad);font-size:13px;min-height:20px"></div>'+
+    '<button class="btn" onclick="saveT('+(isNew?'null':t.id)+')">Сохранить</button>'+
+    '<div style="height:10px"></div><button class="btn ghost" onclick="closeModal()">Отмена</button>';
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modal').scrollTop=0;
+};
+window.saveT=id=>{
+  const title=val('t-title');
+  if(!title){document.getElementById('t-err').textContent='Введи текст задания';return}
+  const data={title:title,desc:val('t-desc')};
+  if(id==null)C.tasks.push(Object.assign({id:nextId(C.tasks)},data));
+  else Object.assign(C.tasks.find(x=>x.id===id),data);
+  saveContent();closeModal();render();
+};
+window.delT=id=>{
+  if(!confirm('Удалить задание?'))return;
+  C.tasks=C.tasks.filter(x=>x.id!==id);
+  saveContent();render();
+};
+function adminData(){
+  const size=Math.round(JSON.stringify(C).length/1024);
+  return '<div class="note">Правки хранятся на этом устройстве. Чтобы перенести их на другой телефон — выгрузи файл и загрузи его там.</div>'+
+    '<div class="panel"><div class="ptitle">Сейчас в базе</div>'+
+    '<div style="font-size:14px;line-height:1.7;color:var(--dim)">Вин: <b style="color:var(--txt)">'+C.wines.length+'</b><br>'+
+    'Категорий: <b style="color:var(--txt)">'+C.cats.length+'</b><br>'+
+    'Своих вопросов: <b style="color:var(--txt)">'+C.questions.length+'</b><br>'+
+    'Заданий: <b style="color:var(--txt)">'+C.tasks.length+'</b><br>'+
+    'Размер: <b style="color:var(--txt)">'+size+' КБ</b></div></div>'+
+    '<button class="btn sm" onclick="exportData()">⬇ Выгрузить файл</button><div style="height:10px"></div>'+
+    '<button class="btn sm ghost" onclick="copyData()" id="copybtn">📋 Скопировать в буфер</button><div style="height:10px"></div>'+
+    '<button class="btn sm ghost" onclick="importPrompt()">⬆ Загрузить из файла или текста</button><div style="height:22px"></div>'+
+    '<button class="btn sm danger" onclick="resetData()">Сбросить к исходной карте</button>';
+}
+window.exportData=()=>{
+  const blob=new Blob([JSON.stringify(C,null,1)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='wine-content-'+today()+'.json';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+};
+window.copyData=async()=>{
+  try{await navigator.clipboard.writeText(JSON.stringify(C));document.getElementById('copybtn').textContent='✓ Скопировано';
+    setTimeout(()=>{const b=document.getElementById('copybtn');if(b)b.textContent='📋 Скопировать в буфер'},1800);
+  }catch(e){alert('Браузер не дал доступ к буферу — используй выгрузку файла')}
+};
+window.importPrompt=()=>{
+  document.getElementById('modalinner').innerHTML='<span class="back" onclick="closeModal()">‹ Отмена</span>'+
+    '<h2>Загрузить данные</h2><div class="sub">Заменит всё содержимое приложения на этом устройстве</div>'+
+    '<div class="fgrp"><label>Файл</label><input type="file" id="imp-file" accept=".json,application/json"></div>'+
+    '<div class="fgrp"><label>…или вставь текст</label><textarea id="imp-text" rows="6" placeholder="{&quot;v&quot;:1,&quot;cats&quot;:[…"></textarea></div>'+
+    '<div id="imp-err" style="color:var(--bad);font-size:13px;min-height:20px"></div>'+
+    '<button class="btn" onclick="doImport()">Загрузить</button>'+
+    '<div style="height:10px"></div><button class="btn ghost" onclick="closeModal()">Отмена</button>';
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modal').scrollTop=0;
+  document.getElementById('imp-file').onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{document.getElementById('imp-text').value=r.result};
+    r.readAsText(f);
+  };
+};
+window.doImport=()=>{
+  const err=document.getElementById('imp-err');
+  let obj;
+  try{obj=JSON.parse(document.getElementById('imp-text').value)}catch(e){err.textContent='Это не похоже на JSON';return}
+  if(!obj||!Array.isArray(obj.cats)||!Array.isArray(obj.wines)){err.textContent='В файле нет категорий или вин';return}
+  C={v:1,cats:obj.cats,wines:obj.wines,questions:obj.questions||[],tasks:obj.tasks||[]};
+  saveContent();closeModal();render();
+};
+window.resetData=()=>{
+  if(!confirm('Все правки будут удалены, вернётся исходная карта. Продолжить?'))return;
+  localStorage.removeItem(CKEY);
+  loadContent();render();
+};
+
+/* ================= boot ================= */
+loadContent();
 const savedUser=localStorage.getItem('wineapp_user');
 if(savedUser)loadState(savedUser);
 render();
