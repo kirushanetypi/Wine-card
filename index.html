@@ -187,6 +187,7 @@ function seedContent(){
   return {v:1,cats,wines,questions:[],tasks:[]};
 }
 function buildIndex(){
+  _mnCache=null;
   CATS=C.cats;
   WINES=C.wines.map(w=>{
     const c=C.cats.find(x=>x.id===w.cat)||{name:'Без категории',labels:[]};
@@ -197,6 +198,7 @@ function loadContent(){
   try{C=JSON.parse(localStorage.getItem(CKEY))}catch(e){C=null}
   if(!C||!Array.isArray(C.cats)||!Array.isArray(C.wines)||!C.wines.length)C=seedContent();
   C.questions=C.questions||[];C.tasks=C.tasks||[];
+  C.qtypes=C.qtypes||{grape:true,region:true,style:true,wow:true,price:true};
   buildIndex();
 }
 function saveContent(){
@@ -517,51 +519,149 @@ function attachSwipe(el){
   window.addEventListener('mouseup',end);
   el.addEventListener('click',()=>{if(!moved){deckOpen=!deckOpen;render()}});
 }
+/* ---- анти-подсказка: ответ не должен читаться в самом вопросе ---- */
+const RU_LAT={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+function tr(s){
+  s=String(s==null?'':s).toLowerCase().replace(/ё/g,'е').normalize('NFD').replace(/[̀-ͯ]/g,'');
+  let o='';for(let i=0;i<s.length;i++){const c=s[i];o+=(RU_LAT[c]!==undefined?RU_LAT[c]:c)}
+  return o;
+}
+const nrm=s=>tr(s).replace(/[^a-z0-9]+/g,' ').trim();
+/* пары, которые алгоритм сам не свяжет (кириллица ↔ латиница) */
+const SYN={champagne:'shampan',champenois:'shampan',shampan:'shampan',bourgogne:'burgund',burgundiya:'burgund',bordeaux:'bordo',bordo:'bordo',rhone:'rona',rona:'rona',toscana:'toskana',toskana:'toskana',piemonte:'pemont',sicilia:'siciliya',prosecco:'prosekko',prosekko:'prosekko',maranges:'maranj',maranzh:'maranj'};
+function skel(w){
+  let s=tr(w).replace(/[^a-z]/g,'').replace(/qu/g,'k').replace(/ph/g,'f').replace(/ck/g,'k');
+  s=s.replace(/h/g,'').replace(/[aeiouy]/g,'').replace(/z/g,'s');
+  return s.replace(/(.)\1+/g,'$1');
+}
+const bare=w=>tr(w).replace(/[^a-z]/g,'');
+const stem=w=>bare(w).replace(/z/g,'s').replace(/[aeiouy]+$/,'');
+function sameWord(a,b){
+  a=SYN[a]||a;b=SYN[b]||b;
+  if(a===b)return true;
+  const ta=bare(a),tb=bare(b);
+  if(ta.length>=4&&tb.length>=4&&ta.slice(0,4)===tb.slice(0,4))return true;
+  const ea=stem(a),eb=stem(b);
+  if(ea.length>=3&&ea===eb)return true;
+  const sa=skel(a),sb=skel(b);
+  return sa.length>=3&&sb.length>=3&&sa===sb;
+}
+const QSTOP=new Set(['de','di','du','des','la','le','les','el','von','and','the','dei','della','del','da','sur','aux','par','by','and']);
+const keyToks=s=>nrm(s).split(' ').filter(t=>t.length>2&&!QSTOP.has(t));
+const WORD_RE=/[A-Za-zА-Яа-яЁёÀ-ɏ0-9]+/g;
+function textLeaks(text,ansToks){
+  const tt=nrm(text).split(' ');
+  return ansToks.some(a=>tt.some(t=>t.length>2&&sameWord(a,t)));
+}
+function maskText(text,ansToks,limit){
+  let n=0;
+  let out=String(text).replace(WORD_RE,function(w){
+    const t=nrm(w);
+    if(t.length>2&&!QSTOP.has(t)&&ansToks.some(a=>sameWord(a,t))){n++;return '…'}
+    return w;
+  });
+  if(n>limit)return null;
+  out=out.replace(/…(?:[\s,.;:«»"'()\-—]*…)+/g,'…').replace(/…\s*\.(?!\.)/g,'… ').replace(/\s+/g,' ').replace(/\s+([,.;:!?])/g,'$1').trim();
+  return {text:out,n:n};
+}
+let _mnCache=null;
+function maskedName(w){
+  if(!_mnCache)_mnCache={};
+  if(_mnCache[w.id]===undefined){
+    const m=w.grapes?maskText(w.name,keyToks(w.grapes),6):null;
+    _mnCache[w.id]=m?m.text:null;
+  }
+  return _mnCache[w.id];
+}
+
+/* ---- автоматические вопросы ---- */
+const AUTO_TYPES=[
+  {k:'grape',t:'Сорт'},
+  {k:'region',t:'Регион'},
+  {k:'style',t:'По описанию'},
+  {k:'wow',t:'По вау-факту'},
+  {k:'price',t:'Цена'}
+];
+function autoPool(w,type){
+  if(type==='grape')return [...new Set(WINES.filter(x=>x.grapes&&x.grapes!==w.grapes).map(x=>x.grapes))];
+  if(type==='region')return [...new Set(WINES.filter(x=>x.region&&x.region!==w.region).map(x=>x.region))];
+  if(type==='price')return [...new Set(WINES.filter(x=>x.p3!=null&&x.p3!==w.p3).map(x=>fmt(x.p3)))];
+  return [...new Set(WINES.filter(x=>x.id!==w.id&&x.cat===w.cat&&x.name!==w.name).map(x=>x.name))];
+}
+function autoBase(w,type){
+  const src='auto:'+type+':'+w.id;
+  if(autoPool(w,type).length<2)return null;
+  if(type==='grape'){
+    if(!w.grapes)return null;
+    const nm=maskedName(w);
+    if(nm===null)return null;
+    if(!nm.replace(/[…\s]/g,'').length)return null;
+    if(nrm(nm)!==nrm(w.name)&&WINES.some(x=>x.id!==w.id&&maskedName(x)!==null&&nrm(maskedName(x))===nrm(nm)))return null;
+    return {src:src,wid:w.id,q:'Какой сорт у «'+nm+'»?',ctx:'',a:w.grapes};
+  }
+  if(type==='region'){
+    if(!w.region)return null;
+    if(textLeaks(w.name,keyToks(w.region)))return null;
+    return {src:src,wid:w.id,q:'Откуда «'+w.name+'»?',ctx:'',a:w.region};
+  }
+  if(type==='style'||type==='wow'){
+    const txt=type==='style'?w.style:w.wow;
+    if(!txt||txt.length<70)return null;
+    const m=maskText(txt,keyToks(w.name),4);
+    if(!m)return null;
+    if(m.text.replace(/…/g,'').trim().length<70)return null;
+    return {src:src,wid:w.id,q:type==='style'?'Какое вино описано?':'О каком вине этот факт?',ctx:m.text,a:w.name};
+  }
+  if(type==='price'){
+    if(w.p3==null)return null;
+    return {src:src,wid:w.id,q:'Сколько стоит бутылка «'+w.name+'»?',ctx:'',a:fmt(w.p3)};
+  }
+  return null;
+}
+function autoFull(w,type){
+  const base=autoBase(w,type);
+  if(!base)return null;
+  const o=pick(autoPool(w,type),3);
+  if(o.length<2)return null;
+  return {src:base.src,wid:base.wid,type:type,q:base.q,ctx:base.ctx,opts:shuffle([base.a].concat(o)),a:base.a};
+}
+
 let QZ=[],qPos=0,qResults=[];
 window.buildQuiz=()=>{
-  const custom=C.questions.filter(q=>q.q&&q.opts.filter(o=>o&&o.trim()).length>=2).map(q=>{
-    const opts=q.opts.filter(o=>o&&o.trim());
-    return {id:null,q:q.q,ctx:q.ctx,opts:shuffle(opts),a:q.opts[q.ai]};
-  });
-  const wg=WINES.filter(w=>w.grapes),wr=WINES.filter(w=>w.region),ww=WINES.filter(w=>w.wow),
-        wst=WINES.filter(w=>w.style),wp=WINES.filter(w=>w.p3);
-  const mk=(w,type)=>{
-    if(type==='grape'){
-      const o=pick([...new Set(wg.filter(x=>x.id!==w.id&&x.grapes!==w.grapes).map(x=>x.grapes))],3);
-      if(o.length<2)return null;
-      return {id:w.id,q:'Какой сорт у «'+w.name+'»?',opts:shuffle([w.grapes].concat(o)),a:w.grapes};
-    }
-    if(type==='region'){
-      const o=pick([...new Set(wr.filter(x=>x.id!==w.id&&x.region!==w.region).map(x=>x.region))],3);
-      if(o.length<2)return null;
-      return {id:w.id,q:'Откуда «'+w.name+'»?',opts:shuffle([w.region].concat(o)),a:w.region};
-    }
-    if(type==='style'){
-      const o=pick(wst.filter(x=>x.id!==w.id&&x.cat===w.cat).map(x=>x.name),3);
-      if(o.length<2)return null;
-      return {id:w.id,q:'Какое вино описано?',ctx:w.style,opts:shuffle([w.name].concat(o)),a:w.name};
-    }
-    if(type==='wow'){
-      const o=pick(ww.filter(x=>x.id!==w.id&&x.cat===w.cat).map(x=>x.name),3);
-      if(o.length<2)return null;
-      return {id:w.id,q:'О каком вине этот факт?',ctx:w.wow,opts:shuffle([w.name].concat(o)),a:w.name};
-    }
-    const o=pick([...new Set(wp.filter(x=>x.id!==w.id&&x.p3!==w.p3).map(x=>x.p3))],3);
-    if(o.length<2)return null;
-    return {id:w.id,q:'Сколько стоит бутылка «'+w.name+'»?',opts:shuffle([w.p3].concat(o)).map(fmt),a:fmt(w.p3)};
+  const mat={};C.questions.forEach(q=>{if(q.src)mat[q.src]=q});
+  const conv=(q,type)=>{
+    const opts=q.opts.filter(o=>o!=null&&String(o).trim()!=='');
+    if(!q.q||opts.length<2||!q.opts[q.ai])return null;
+    return {id:q.wid!=null?q.wid:null,type:type||'own',q:q.q,ctx:q.ctx,opts:shuffle(opts),a:q.opts[q.ai]};
   };
-  const qs=pick(custom,Math.min(custom.length,4));
-  const types=shuffle(['grape','grape','grape','region','region','style','style','wow','wow','price']);
-  const used=new Set();
-  for(const t of types){
-    if(qs.length>=10)break;
-    const pool={grape:wg,region:wr,style:wst,wow:ww,price:wp}[t].filter(w=>!used.has(w.id));
-    if(!pool.length)continue;
-    const w=pick(pool,1)[0];
-    const q=mk(w,t);
-    if(q){used.add(w.id);qs.push(q)}
+  const own=C.questions.filter(q=>!q.src&&!q.off).map(q=>conv(q)).filter(Boolean);
+  const byType={};
+  AUTO_TYPES.forEach(function(T){
+    if(C.qtypes[T.k]===false)return;
+    const bucket=[];
+    WINES.forEach(function(w){
+      const m=mat['auto:'+T.k+':'+w.id];
+      if(m){if(!m.off){const c=conv(m,T.k);if(c)bucket.push(c)}return}
+      const f=autoFull(w,T.k);
+      if(f)bucket.push({id:f.wid,type:T.k,q:f.q,ctx:f.ctx,opts:f.opts,a:f.a});
+    });
+    if(bucket.length)byType[T.k]=shuffle(bucket);
+  });
+  const qs=pick(own,Math.min(own.length,4));
+  const usedW={};qs.forEach(q=>{if(q.id!=null)usedW[q.id]=1});
+  const pools=AUTO_TYPES.map(T=>byType[T.k]).filter(p=>p&&p.length);
+  let idx=0,guard=0;
+  while(qs.length<10&&pools.length&&guard++<600){
+    if(idx>=pools.length)idx=0;
+    const p=pools[idx];
+    const q=p.pop();
+    if(!p.length)pools.splice(idx,1);else idx++;
+    if(!q)continue;
+    if(q.id!=null&&usedW[q.id])continue;
+    if(q.id!=null)usedW[q.id]=1;
+    qs.push(q);
   }
-  QZ=shuffle(qs);qPos=0;qResults=[];
+  QZ=shuffle(qs).slice(0,10);qPos=0;qResults=[];
 };
 function renderQuiz(){
   if(!QZ.length){app.innerHTML='<span class="back" onclick="testView=null;render()">‹ Тесты</span><div class="empty">Слишком мало данных для квиза.<br>Добавь вина или свои вопросы.</div>';return}
@@ -765,60 +865,151 @@ window.delCat=id=>{
   C.cats=C.cats.filter(x=>x.id!==id);
   saveContent();render();
 };
+let aqTab='own',aqType='grape';
 function adminQuest(){
-  let h='<div class="note">Свои вопросы попадают в квиз вместе с автоматическими (до 4 штук за раунд).</div>'+
-    '<button class="btn sm" onclick="editQ(null)">＋ Добавить вопрос</button><div style="height:12px"></div>';
-  if(!C.questions.length)h+='<div class="empty">Пока нет своих вопросов</div>';
-  C.questions.forEach(q=>{
-    h+='<div class="arow"><div class="g" onclick="editQ('+q.id+')"><div class="n">'+esc(q.q)+'</div>'+
-      '<div class="s">Ответ: '+esc(q.opts[q.ai]||'—')+'</div></div>'+
-      '<button class="iconbtn" onclick="editQ('+q.id+')">✎</button>'+
-      '<button class="iconbtn del" onclick="delQ('+q.id+')">✕</button></div>';
+  let h='<div class="chips">'+
+    '<div class="chip '+(aqTab==='own'?'on':'')+'" onclick="aqTab=\'own\';render()">Свои</div>'+
+    '<div class="chip '+(aqTab==='auto'?'on':'')+'" onclick="aqTab=\'auto\';render()">Автоматические</div></div>';
+  const mat={};C.questions.forEach(q=>{if(q.src)mat[q.src]=q});
+  if(aqTab==='own'){
+    const own=C.questions.filter(q=>!q.src);
+    h+='<div class="note">Свои вопросы идут в каждый квиз в первую очередь — до 4 штук за раунд.</div>'+
+      '<button class="btn sm" onclick="editQ(null)">＋ Добавить вопрос</button><div style="height:12px"></div>';
+    if(!own.length)h+='<div class="empty">Пока нет своих вопросов</div>';
+    own.forEach(q=>{
+      h+='<div class="arow"><div class="g" onclick="editQ('+q.id+')"><div class="n">'+esc(q.q)+'</div>'+
+        '<div class="s">Ответ: '+esc(q.opts[q.ai]||'—')+(q.off?' · выключен':'')+'</div></div>'+
+        '<button class="iconbtn" onclick="editQ('+q.id+')">✎</button>'+
+        '<button class="iconbtn del" onclick="delQ('+q.id+')">✕</button></div>';
+    });
+    return h;
+  }
+  h+='<div class="note">Приложение собирает эти вопросы из карточек. Вопросы, где ответ читался прямо в тексте, скрыты или закрыты многоточием — поэтому список короче, чем число вин. Любой можно переписать или выключить, исходный возвращается одной кнопкой.</div>';
+  h+='<div class="chips">'+AUTO_TYPES.map(T=>'<div class="chip '+(aqType===T.k?'on':'')+'" onclick="aqType=\''+T.k+'\';render()">'+T.t+'</div>').join('')+'</div>';
+  const on=C.qtypes[aqType]!==false;
+  h+='<div class="arow"><div class="g" style="cursor:default"><div class="n">Тип целиком</div>'+
+     '<div class="s">'+(on?'участвует в квизе':'выключен, вопросы не задаются')+'</div></div>'+
+     '<button class="iconbtn" style="width:auto;padding:0 13px;color:'+(on?'var(--bad)':'var(--ok)')+'" onclick="toggleQType(\''+aqType+'\')">'+(on?'выкл':'вкл')+'</button></div>';
+  let n=0,html='';
+  WINES.forEach(w=>{
+    const src='auto:'+aqType+':'+w.id;
+    const m=mat[src];
+    const base=m||autoBase(w,aqType);
+    if(!base)return;
+    n++;
+    const badge=m?(m.off?'<span style="color:var(--bad)"> · выключен</span>':'<span style="color:var(--gold)"> · изменён</span>'):'';
+    const txt=(base.q||'')+(base.ctx?' — '+base.ctx:'');
+    html+='<div class="arow"><div class="g" onclick="editAuto(\''+aqType+'\','+w.id+')">'+
+      '<div class="n">'+esc(txt.length>90?txt.slice(0,90)+'…':txt)+'</div>'+
+      '<div class="s">'+esc(w.name.length>38?w.name.slice(0,38)+'…':w.name)+badge+'</div></div>'+
+      '<button class="iconbtn" onclick="editAuto(\''+aqType+'\','+w.id+')">✎</button></div>';
   });
+  h+='<div class="cathead">Вопросов этого типа: '+n+'</div>';
+  h+=n?html:'<div class="empty">Ни одного корректного вопроса такого типа не набирается</div>';
   return h;
 }
+window.toggleQType=k=>{C.qtypes[k]=C.qtypes[k]===false;saveContent();render()};
+function qFormBody(q){
+  const opts=[0,1,2,3].map(i=>'<div class="optrow"><div class="radio'+(q.ai===i?' on':'')+'" id="rad'+i+'" onclick="setAi('+i+')">'+(q.ai===i?'✓':'')+'</div>'+
+    '<input type="text" id="q-o'+i+'" value="'+esc(q.opts[i]||'')+'" placeholder="Вариант '+(i+1)+'"></div>').join('');
+  return '<div class="fgrp"><label>Вопрос *</label><textarea id="q-q" rows="2">'+esc(q.q)+'</textarea></div>'+
+    '<div class="fgrp"><label>Пояснение / цитата</label><textarea id="q-ctx" rows="4">'+esc(q.ctx||'')+'</textarea>'+
+      '<div class="hint">Показывается серым блоком под вопросом. Многоточие «…» — то, что скрыто, чтобы ответ не читался в тексте.</div></div>'+
+    '<div class="fgrp"><label>Варианты — отметь правильный</label>'+opts+'</div>'+
+    '<div id="q-err" style="color:var(--bad);font-size:13px;min-height:20px"></div>';
+}
+function openQModal(html){
+  document.getElementById('modalinner').innerHTML=html;
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modal').scrollTop=0;
+}
+function readQForm(strict){
+  const err=document.getElementById('q-err');
+  const text=val('q-q');
+  const opts=[0,1,2,3].map(i=>val('q-o'+i));
+  if(strict){
+    if(!text){err.textContent='Введи вопрос';return null}
+    if(opts.filter(Boolean).length<2){err.textContent='Нужно минимум 2 варианта';return null}
+    if(!opts[window._ai]){err.textContent='Правильный вариант не заполнен';return null}
+  }
+  return {q:text,ctx:val('q-ctx'),opts:opts,ai:window._ai};
+}
+window.setAi=i=>{
+  window._ai=i;
+  [0,1,2,3].forEach(j=>{
+    const r=document.getElementById('rad'+j);
+    if(r){r.classList.toggle('on',j===i);r.textContent=j===i?'✓':''}
+  });
+};
 window.editQ=id=>{
   const isNew=id==null;
   const q=isNew?{id:null,q:'',ctx:'',opts:['','','',''],ai:0}:C.questions.find(x=>x.id===id);
   if(!q)return;
   window._ai=q.ai;
-  const opts=[0,1,2,3].map(i=>'<div class="optrow"><div class="radio'+(q.ai===i?' on':'')+'" id="rad'+i+'" onclick="setAi('+i+')">'+(q.ai===i?'✓':'')+'</div>'+
-    '<input type="text" id="q-o'+i+'" value="'+esc(q.opts[i]||'')+'" placeholder="Вариант '+(i+1)+'"></div>').join('');
-  document.getElementById('modalinner').innerHTML='<span class="back" onclick="closeModal()">‹ Отмена</span>'+
-    '<h2>'+(isNew?'Новый вопрос':'Вопрос')+'</h2><div style="height:14px"></div>'+
-    '<div class="fgrp"><label>Вопрос *</label><textarea id="q-q" rows="2">'+esc(q.q)+'</textarea></div>'+
-    '<div class="fgrp"><label>Пояснение / цитата (необязательно)</label><textarea id="q-ctx" rows="3">'+esc(q.ctx||'')+'</textarea>'+
-      '<div class="hint">Показывается под вопросом серым блоком</div></div>'+
-    '<div class="fgrp"><label>Варианты — отметь правильный</label>'+opts+'</div>'+
-    '<div id="q-err" style="color:var(--bad);font-size:13px;min-height:20px"></div>'+
+  openQModal('<span class="back" onclick="closeModal()">‹ Отмена</span>'+
+    '<h2>'+(isNew?'Новый вопрос':'Свой вопрос')+'</h2><div style="height:14px"></div>'+
+    qFormBody(q)+
     '<button class="btn" onclick="saveQ('+(isNew?'null':q.id)+')">Сохранить</button>'+
-    '<div style="height:10px"></div><button class="btn ghost" onclick="closeModal()">Отмена</button>';
-  document.getElementById('modal').classList.remove('hidden');
-  document.getElementById('modal').scrollTop=0;
-};
-window.setAi=i=>{
-  window._ai=i;
-  [0,1,2,3].forEach(j=>{
-    const r=document.getElementById('rad'+j);
-    r.classList.toggle('on',j===i);r.textContent=j===i?'✓':'';
-  });
+    '<div style="height:10px"></div><button class="btn ghost" onclick="closeModal()">Отмена</button>');
 };
 window.saveQ=id=>{
-  const text=val('q-q');
-  const opts=[0,1,2,3].map(i=>val('q-o'+i));
-  const err=document.getElementById('q-err');
-  if(!text){err.textContent='Введи вопрос';return}
-  if(opts.filter(Boolean).length<2){err.textContent='Нужно минимум 2 варианта';return}
-  if(!opts[window._ai]){err.textContent='Правильный вариант не заполнен';return}
-  const data={q:text,ctx:val('q-ctx'),opts:opts,ai:window._ai};
-  if(id==null)C.questions.push(Object.assign({id:nextId(C.questions)},data));
-  else Object.assign(C.questions.find(x=>x.id===id),data);
+  const d=readQForm(true);
+  if(!d)return;
+  if(id==null)C.questions.push(Object.assign({id:nextId(C.questions)},d));
+  else Object.assign(C.questions.find(x=>x.id===id),d);
   saveContent();closeModal();render();
 };
 window.delQ=id=>{
   if(!confirm('Удалить вопрос?'))return;
   C.questions=C.questions.filter(x=>x.id!==id);
   saveContent();render();
+};
+window.editAuto=(type,wid)=>{
+  const w=byId(wid);
+  const src='auto:'+type+':'+wid;
+  const m=C.questions.find(x=>x.src===src);
+  let q;
+  if(m)q=m;
+  else{
+    const f=autoFull(w,type);
+    if(!f){alert('Для этого вина не получается собрать корректный вопрос');return}
+    const opts=f.opts.slice(0,4);
+    while(opts.length<4)opts.push('');
+    q={q:f.q,ctx:f.ctx,opts:opts,ai:opts.indexOf(f.a),off:false};
+  }
+  window._ai=q.ai;
+  const off=!!(m&&m.off);
+  openQModal('<span class="back" onclick="closeModal()">‹ Отмена</span>'+
+    '<h2>Автовопрос</h2><div class="meta">'+esc(w.name)+'</div>'+
+    qFormBody(q)+
+    '<button class="btn" onclick="saveAuto(\''+src+'\','+wid+')">Сохранить</button>'+
+    '<div style="height:10px"></div>'+
+    '<button class="btn sm ghost" onclick="toggleAuto(\''+src+'\','+wid+')">'+(off?'Включить обратно':'Выключить этот вопрос')+'</button>'+
+    (m?'<div style="height:10px"></div><button class="btn sm danger" onclick="resetAuto(\''+src+'\')">Вернуть исходный</button>':'')+
+    '<div style="height:10px"></div><button class="btn ghost" onclick="closeModal()">Отмена</button>');
+};
+window.saveAuto=(src,wid)=>{
+  const d=readQForm(true);
+  if(!d)return;
+  const m=C.questions.find(x=>x.src===src);
+  if(m)Object.assign(m,d);
+  else C.questions.push(Object.assign({id:nextId(C.questions),src:src,wid:wid,off:false},d));
+  saveContent();closeModal();render();
+};
+window.toggleAuto=(src,wid)=>{
+  let m=C.questions.find(x=>x.src===src);
+  if(!m){
+    const d=readQForm(false);
+    m=Object.assign({id:nextId(C.questions),src:src,wid:wid,off:false},d);
+    C.questions.push(m);
+  }
+  m.off=!m.off;
+  saveContent();closeModal();render();
+};
+window.resetAuto=src=>{
+  if(!confirm('Вернуть вопрос в исходный вид?'))return;
+  C.questions=C.questions.filter(x=>x.src!==src);
+  saveContent();closeModal();render();
 };
 function adminTasks(){
   let h='<div class="note">Задания видны всем на странице «Статистика». Каждый отмечает выполнение у себя.</div>'+
