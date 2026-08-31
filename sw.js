@@ -1,5 +1,5 @@
-const V = 'wine-v7';
-const ASSETS = ['./', 'index.html', 'data.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
+const V = 'wine-v11';
+const ASSETS = ['./', 'index.html', 'data.js', 'content.json', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

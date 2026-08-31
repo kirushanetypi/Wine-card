@@ -177,14 +177,66 @@ const numval=id=>{const v=val(id).replace(/[^\d.,]/g,'').replace(',','.');return
 /* ================= content layer ================= */
 const CKEY='wineapp_content';
 let C=null,WINES=[],CATS=[];
+const LEGACY_WINES=52,LEGACY_CATS=6;
+function nameKey(s){return String(s==null?'':s).replace(/["'«»]/g,' ').replace(/\s+/g,' ').trim().toLowerCase().replace(/ё/g,'е')}
+const SV=()=>(typeof SEED_VERSION!=='undefined'?SEED_VERSION:1);
+const seedCat=(sc,i)=>({name:sc.cat,labels:[(sc.labels||[])[0]||null,(sc.labels||[])[1]||null,(sc.labels||[])[2]||null],seed:sc.ck||('c'+i)});
+const seedWine=w=>({seed:w.sk||null,tag:w.tag||'',year:w.year||'',name:w.name,region:w.region||'',
+  grapes:w.grapes||'',p1:w.p1==null?null:w.p1,p2:w.p2==null?null:w.p2,p3:w.p3==null?null:w.p3,
+  style:w.style||'',wow:w.wow||'',maker:w.maker||'',prod:w.prod||''});
 function seedContent(){
-  const cats=WINE_DATA.map((c,i)=>({id:i,name:c.cat,labels:[c.labels[0]||null,c.labels[1]||null,c.labels[2]||null]}));
+  const cats=WINE_DATA.map((c,i)=>Object.assign({id:i},seedCat(c,i)));
   const wines=[];let id=0;
-  WINE_DATA.forEach((c,ci)=>c.wines.forEach(w=>{
-    wines.push({id:id++,cat:ci,tag:w.tag||'',year:w.year||'',name:w.name,region:w.region||'',
-      grapes:w.grapes||'',p1:w.p1,p2:w.p2,p3:w.p3,style:w.style||'',wow:w.wow||'',maker:w.maker||'',prod:w.prod||''});
-  }));
-  return {v:1,cats,wines,questions:[],tasks:[]};
+  WINE_DATA.forEach((c,ci)=>c.wines.forEach(w=>{wines.push(Object.assign({id:id++,cat:ci},seedWine(w)))}));
+  return {v:1,seedVersion:SV(),cats:cats,wines:wines,questions:[],tasks:[],delSeeds:[],
+    qtypes:{grape:true,region:true,style:true,wow:true,price:true}};
+}
+/* доливает в существующую базу то, что появилось в карте, не трогая правки админа */
+function migrateSeed(){
+  if(C.seedVersion===SV())return false;
+  C.delSeeds=C.delSeeds||[];
+  if(C.seedVersion===undefined){
+    /* база сделана до появления ключей: восстанавливаем их по id — сидирование было детерминированным */
+    C.cats.forEach(c=>{if(!c.seed&&c.id<LEGACY_CATS)c.seed='c'+c.id});
+    C.wines.forEach(w=>{if(!w.seed&&w.id<LEGACY_WINES)w.seed='s'+w.id});
+    const hw={};C.wines.forEach(w=>{if(w.seed)hw[w.seed]=1});
+    for(let i=0;i<LEGACY_WINES;i++)if(!hw['s'+i])C.delSeeds.push('s'+i);
+    const hc={};C.cats.forEach(c=>{if(c.seed)hc[c.seed]=1});
+    for(let i=0;i<LEGACY_CATS;i++)if(!hc['c'+i])C.delSeeds.push('c'+i);
+  }
+  const del={};C.delSeeds.forEach(k=>del[k]=1);
+  /* позиции, снятые с карты: убираем и запоминаем, чтобы не вернулись */
+  (typeof RETIRED!=='undefined'?RETIRED:[]).forEach(k=>{
+    const i=C.wines.findIndex(w=>w.seed===k);
+    if(i>=0)C.wines.splice(i,1);
+    if(!del[k]){C.delSeeds.push(k);del[k]=1}
+  });
+  const haveC={};C.cats.forEach(c=>{if(c.seed)haveC[c.seed]=c});
+  WINE_DATA.forEach((sc,i)=>{
+    const ck=sc.ck||('c'+i);
+    if(haveC[ck]||del[ck])return;
+    const nc=Object.assign({id:nextId(C.cats)},seedCat(sc,i));
+    C.cats.push(nc);haveC[ck]=nc;
+  });
+  WINE_DATA.forEach((sc,i)=>{
+    const c=haveC[sc.ck||('c'+i)];
+    if(c&&!(c.labels||[]).some(Boolean)&&(sc.labels||[]).some(Boolean))c.labels=seedCat(sc,i).labels;
+  });
+  const haveW={};C.wines.forEach(w=>{if(w.seed)haveW[w.seed]=1});
+  const adopt={};C.wines.forEach(w=>{if(!w.seed)adopt[nameKey(w.name)]=w});
+  WINE_DATA.forEach((sc,i)=>{
+    const c=haveC[sc.ck||('c'+i)];
+    if(!c)return;
+    sc.wines.forEach(w=>{
+      if(!w.sk||haveW[w.sk]||del[w.sk])return;
+      const a=adopt[nameKey(w.name)];
+      if(a&&!a.seed){a.seed=w.sk;haveW[w.sk]=1;delete adopt[nameKey(w.name)];return}
+      C.wines.push(Object.assign({id:nextId(C.wines),cat:c.id},seedWine(w)));
+      haveW[w.sk]=1;
+    });
+  });
+  C.seedVersion=SV();
+  return true;
 }
 function buildIndex(){
   _mnCache=null;
@@ -196,17 +248,187 @@ function buildIndex(){
 }
 function loadContent(){
   try{C=JSON.parse(localStorage.getItem(CKEY))}catch(e){C=null}
-  if(!C||!Array.isArray(C.cats)||!Array.isArray(C.wines)||!C.wines.length)C=seedContent();
-  C.questions=C.questions||[];C.tasks=C.tasks||[];
+  if(!C||!Array.isArray(C.cats)||!Array.isArray(C.wines)||!C.wines.length){C=seedContent();saveContent(false);return}
+  C.questions=C.questions||[];C.tasks=C.tasks||[];C.delSeeds=C.delSeeds||[];
   C.qtypes=C.qtypes||{grape:true,region:true,style:true,wow:true,price:true};
+  const upd=migrateSeed();
   buildIndex();
+  if(upd)saveContent(false);
 }
-function saveContent(){
+function saveContent(markDirty){
+  if(markDirty!==false)C.dirty=true;
   try{localStorage.setItem(CKEY,JSON.stringify(C))}
   catch(e){alert('Не удалось сохранить: в браузере кончилось место')}
   buildIndex();
 }
 const winesOf=catId=>WINES.filter(w=>w.cat===catId);
+
+/* ===== опубликованная карта: сайт — источник правды для содержимого ===== */
+const PUBFILE='content.json';
+let pendingPub=null;
+const keyOfW=w=>w.seed||('n:'+nameKey(w.name));
+const keyOfC=c=>c.seed||('n:'+nameKey(c.name));
+/* принимаем опубликованную карту, сохраняя локальные id — иначе съедет прогресс */
+function adoptPublished(pub){
+  const locC={};C.cats.forEach(c=>{locC[keyOfC(c)]=c});
+  const catIdByKey={},newCats=[];
+  pub.cats.forEach(pc=>{
+    const k=keyOfC(pc),ex=locC[k];
+    if(ex){ex.name=pc.name;ex.labels=pc.labels;if(pc.seed)ex.seed=pc.seed;newCats.push(ex);catIdByKey[k]=ex.id}
+    else{const nc={id:nextId(C.cats.concat(newCats)),name:pc.name,labels:pc.labels,seed:pc.seed};newCats.push(nc);catIdByKey[k]=nc.id}
+  });
+  const pubCatKey={};pub.cats.forEach(c=>{pubCatKey[c.id]=keyOfC(c)});
+  const locW={};C.wines.forEach(w=>{locW[keyOfW(w)]=w});
+  const newWines=[],idMap={};
+  pub.wines.forEach(pw=>{
+    const cid=catIdByKey[pubCatKey[pw.cat]];
+    if(cid===undefined)return;
+    const k=keyOfW(pw),ex=locW[k];
+    let w;
+    if(ex){w=Object.assign(ex,pw,{id:ex.id,cat:cid})}
+    else{w=Object.assign({},pw,{id:nextId(C.wines.concat(newWines)),cat:cid})}
+    idMap[pw.id]=w.id;newWines.push(w);
+  });
+  C.cats=newCats;C.wines=newWines;
+  C.questions=(pub.questions||[]).map(q=>{
+    const n=Object.assign({},q);
+    if(n.wid!=null&&idMap[n.wid]!==undefined)n.wid=idMap[n.wid];
+    if(n.src){const m=/^auto:([a-z]+):(\d+)$/.exec(n.src);if(m&&idMap[m[2]]!==undefined)n.src='auto:'+m[1]+':'+idMap[m[2]]}
+    return n;
+  });
+  C.tasks=pub.tasks||[];
+  if(pub.qtypes)C.qtypes=pub.qtypes;
+  if(pub.delSeeds)C.delSeeds=pub.delSeeds;
+  C.pubVersion=pub.version;C.dirty=false;
+}
+function applyPub(pub){
+  adoptPublished(pub);
+  migrateSeed();
+  buildIndex();
+  saveContent(false);
+}
+async function checkPublished(){
+  let pub=null;
+  try{
+    const r=await fetch(PUBFILE+'?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return;
+    pub=await r.json();
+  }catch(e){return}
+  if(!pub||!Array.isArray(pub.wines)||!pub.wines.length||!pub.version)return;
+  if(pub.version<=(C.pubVersion||0))return;
+  if(C.dirty&&S&&S.admin){pendingPub=pub;if(tab==='admin')render();return}
+  applyPub(pub);
+  render();
+}
+window.acceptPub=()=>{if(pendingPub){applyPub(pendingPub);pendingPub=null;render()}};
+window.dismissPub=()=>{pendingPub=null;render()};
+/* ===== автопубликация через GitHub API =====
+   Токен хранится ОТДЕЛЬНО от карты (ключ wineapp_gh), поэтому он никогда
+   не попадает ни в выгрузку, ни в опубликованный content.json. */
+const GHKEY='wineapp_gh';
+function ghCfg(){try{return JSON.parse(localStorage.getItem(GHKEY))||null}catch(e){return null}}
+function ghSaveCfg(c){try{localStorage.setItem(GHKEY,JSON.stringify(c))}catch(e){}}
+function b64utf8(str){
+  const bytes=new TextEncoder().encode(str);
+  let bin='';const CH=0x8000;
+  for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
+  return btoa(bin);
+}
+function ghErr(code,txt){
+  if(code===401)return 'Токен не принят — возможно, истёк или скопирован не полностью';
+  if(code===403)return 'Нет прав. Токену нужен доступ Contents: Read and write к этому репозиторию';
+  if(code===404)return 'Репозиторий, ветка или файл не найдены — проверь имя вида «пользователь/репозиторий»';
+  return 'GitHub ответил '+code+': '+txt;
+}
+function ghApi(cfg,url,opt){
+  opt=opt||{};
+  const h=Object.assign({'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github+json',
+    'X-GitHub-Api-Version':'2022-11-28'},opt.headers||{});
+  return fetch(url,Object.assign({cache:'no-store'},opt,{headers:h}));
+}
+async function ghCheck(cfg){
+  const r=await ghApi(cfg,'https://api.github.com/repos/'+cfg.repo);
+  if(!r.ok)throw new Error(ghErr(r.status,(await r.text()).slice(0,120)));
+  const j=await r.json();
+  if(j.permissions&&j.permissions.push===false)throw new Error('Токен видит репозиторий, но писать в него не может');
+  return j.full_name||cfg.repo;
+}
+async function ghPut(cfg,text,message){
+  const base='https://api.github.com/repos/'+cfg.repo+'/contents/'+cfg.path.split('/').map(encodeURIComponent).join('/');
+  let sha=null;
+  const g=await ghApi(cfg,base+'?ref='+encodeURIComponent(cfg.branch)+'&t='+Date.now());
+  if(g.ok)sha=(await g.json()).sha;
+  else if(g.status!==404)throw new Error(ghErr(g.status,(await g.text()).slice(0,120)));
+  const body={message:message,content:b64utf8(text),branch:cfg.branch};
+  if(sha)body.sha=sha;
+  const r=await ghApi(cfg,base,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(ghErr(r.status,(await r.text()).slice(0,160)));
+  return r.json();
+}
+
+/* публикация: отдаём файл, который заливается на сайт */
+window.publishContent=async()=>{
+  const cfg=ghCfg();
+  const st=document.getElementById('pubstatus');
+  const say=(t,c)=>{if(st){st.textContent=t;st.style.color=c||'var(--dim)'}};
+  const ver=(C.pubVersion||0)+1;
+  const pub={version:ver,seedVersion:C.seedVersion,cats:C.cats,wines:C.wines,
+    questions:C.questions,tasks:C.tasks,qtypes:C.qtypes,delSeeds:C.delSeeds};
+  const text=JSON.stringify(pub);
+  if(cfg&&cfg.token){
+    say('Публикую…');
+    try{
+      await ghPut(cfg,text,'Винная карта: версия '+ver);
+      C.pubVersion=ver;C.dirty=false;saveContent(false);
+      say('Опубликовано. Версия '+ver+' появится у всех в течение минуты.','var(--ok)');
+      return;
+    }catch(e){
+      say('Не получилось: '+e.message+'. Сохраняю файл — его можно залить вручную.','var(--bad)');
+    }
+  }
+  C.pubVersion=ver;C.dirty=false;saveContent(false);
+  const blob=new Blob([text],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='content.json';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  if(!cfg)render();
+};
+window.ghSetup=()=>{
+  const c=ghCfg()||{repo:'kirushanetypi/Wine-card',branch:'main',path:'content.json',token:''};
+  document.getElementById('modalinner').innerHTML='<span class="back" onclick="closeModal()">‹ Отмена</span>'+
+    '<h2>Автопубликация</h2>'+
+    '<div class="note">Приложение будет само записывать карту в репозиторий. Токен сохранится только на этом телефоне: он не попадает ни в выгрузку, ни в опубликованный файл, ни в код сайта.</div>'+
+    '<div class="fgrp"><label>Репозиторий</label><input id="gh-repo" value="'+esc(c.repo)+'" placeholder="пользователь/репозиторий" autocapitalize="off"></div>'+
+    '<div class="row2"><div class="fgrp"><label>Ветка</label><input id="gh-branch" value="'+esc(c.branch)+'" autocapitalize="off"></div>'+
+    '<div class="fgrp"><label>Файл</label><input id="gh-path" value="'+esc(c.path)+'" autocapitalize="off"></div></div>'+
+    '<div class="fgrp"><label>Токен</label><input id="gh-token" type="password" value="'+esc(c.token||'')+'" placeholder="github_pat_…" autocapitalize="off">'+
+    '<div class="hint">GitHub → Settings → Developer settings → Fine-grained tokens. Доступ: только этот репозиторий, право Contents: Read and write. Больше ничего.</div></div>'+
+    '<div id="gh-err" style="font-size:13px;min-height:20px;line-height:1.4"></div>'+
+    '<button class="btn" onclick="ghTest()">Проверить и сохранить</button>'+
+    (ghCfg()?'<div style="height:10px"></div><button class="btn sm danger" onclick="ghDrop()">Забыть токен на этом телефоне</button>':'')+
+    '<div style="height:10px"></div><button class="btn ghost" onclick="closeModal()">Отмена</button>';
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modal').scrollTop=0;
+};
+window.ghTest=async()=>{
+  const err=document.getElementById('gh-err');
+  const cfg={repo:val('gh-repo'),branch:val('gh-branch')||'main',path:val('gh-path')||'content.json',
+             token:document.getElementById('gh-token').value.trim()};
+  if(!cfg.repo||!cfg.token){err.style.color='var(--bad)';err.textContent='Заполни репозиторий и токен';return}
+  err.style.color='var(--dim)';err.textContent='Проверяю…';
+  try{
+    const name=await ghCheck(cfg);
+    ghSaveCfg(cfg);
+    err.style.color='var(--ok)';err.textContent='Есть доступ к '+name+'. Сохранено.';
+    setTimeout(()=>{closeModal();render()},1200);
+  }catch(e){err.style.color='var(--bad)';err.textContent=e.message}
+};
+window.ghDrop=()=>{
+  if(!confirm('Убрать токен с этого телефона? Публиковать снова придётся файлом.'))return;
+  try{localStorage.removeItem(GHKEY)}catch(e){}
+  closeModal();render();
+};
 
 /* ================= admin gate ================= */
 const ENC={"u":"ElinaMilashka","iv":"WPf4qC9OYWXKwidc","ct":"8aCWMTox3EEIFMQBGpqTvYISKXmkTdtvFDqAozto"};
@@ -333,7 +555,7 @@ function renderStats(){
   for(let i=0;i<14;i++){const k=d.toISOString().slice(0,10);days.push({a:(S.days[k]||{}).a||0,lbl:d.getDate()});d.setDate(d.getDate()+1)}
   const mx=Math.max(1,...days.map(x=>x.a));
   const chart=days.map(x=>'<div class="c"><div class="b" style="height:'+(x.a/mx*100)+'%;'+(x.a?'':'background:#2e1a27')+'"></div><div class="d">'+x.lbl+'</div></div>').join('');
-  const answered=Object.values(S.w).filter(s=>s.c+s.x>0).length;
+  const answered=WINES.filter(w=>{const s=S.w[w.id];return s&&(s.c+s.x)>0}).length;
   const tasks=C.tasks.length?'<div class="panel fade"><div class="ptitle">Задания</div>'+C.tasks.map(t=>{
       const on=!!S.tasks[t.id];
       return '<div class="task'+(on?' done':'')+'" onclick="toggleTask('+t.id+')"><div class="cbx'+(on?' on':'')+'">'+(on?'✓':'')+'</div>'+
@@ -811,6 +1033,7 @@ window.saveWine=id=>{
 window.delWine=id=>{
   const w=C.wines.find(x=>x.id===id);
   if(!w||!confirm('Удалить «'+w.name+'»?'))return;
+  if(w.seed){C.delSeeds=C.delSeeds||[];C.delSeeds.push(w.seed)}
   C.wines=C.wines.filter(x=>x.id!==id);
   saveContent();render();
 };
@@ -862,6 +1085,8 @@ window.delCat=id=>{
   const n=winesOf(id).length;
   if(n){alert('Сначала перенеси или удали '+n+' вин из этой категории');return}
   if(!confirm('Удалить категорию?'))return;
+  const c=C.cats.find(x=>x.id===id);
+  if(c&&c.seed){C.delSeeds=C.delSeeds||[];C.delSeeds.push(c.seed)}
   C.cats=C.cats.filter(x=>x.id!==id);
   saveContent();render();
 };
@@ -1052,17 +1277,39 @@ window.delT=id=>{
 };
 function adminData(){
   const size=Math.round(JSON.stringify(C).length/1024);
-  return '<div class="note">Правки хранятся на этом устройстве. Чтобы перенести их на другой телефон — выгрузи файл и загрузи его там.</div>'+
+  const ver=C.pubVersion||0;
+  let h='';
+  if(pendingPub)h+='<div class="panel fade" style="border-color:var(--gold)">'+
+    '<div class="ptitle">На сайте новая версия карты</div>'+
+    '<div style="font-size:14px;line-height:1.5;color:var(--dim);margin-bottom:12px">Опубликована версия '+pendingPub.version+
+    ', а у вас есть неопубликованные правки. Загрузка заменит их.</div>'+
+    '<button class="btn sm" onclick="acceptPub()">Загрузить версию '+pendingPub.version+'</button>'+
+    '<div style="height:8px"></div><button class="btn sm ghost" onclick="dismissPub()">Оставить мои правки</button></div>';
+  const g=ghCfg();
+  h+='<div class="panel"><div class="ptitle">Публикация</div>'+
+    '<div style="font-size:14px;line-height:1.6;color:var(--dim)">Опубликованная версия: <b style="color:var(--txt)">'+(ver?ver:'ещё не публиковалась')+'</b><br>'+
+    'Состояние: <b style="color:'+(C.dirty?'var(--gold)':'var(--ok)')+'">'+(C.dirty?'есть неопубликованные правки':'всё опубликовано')+'</b><br>'+
+    'Автопубликация: <b style="color:'+(g?'var(--ok)':'var(--dim2)')+'">'+(g?'настроена ('+esc(g.repo)+')':'не настроена')+'</b></div>'+
+    '<div style="height:12px"></div>'+
+    '<button class="btn sm" onclick="publishContent()">Опубликовать для всех</button>'+
+    '<div id="pubstatus" style="font-size:13px;color:var(--dim);min-height:20px;margin-top:8px;line-height:1.45"></div>'+
+    '<div class="hint" style="font-size:12.5px;color:var(--dim2);line-height:1.5">'+
+    (g?'Карта запишется на сайт сама, у всех обновится в течение минуты.'
+      :'Сейчас кнопка просто сохранит файл <b>content.json</b> — его нужно залить на сайт вручную. Настрой автопубликацию, чтобы этот шаг исчез.')+'</div>'+
+    '<div style="height:10px"></div>'+
+    '<button class="btn sm ghost" onclick="ghSetup()">'+(g?'Настройки автопубликации':'Настроить автопубликацию')+'</button></div>'+
     '<div class="panel"><div class="ptitle">Сейчас в базе</div>'+
     '<div style="font-size:14px;line-height:1.7;color:var(--dim)">Вин: <b style="color:var(--txt)">'+C.wines.length+'</b><br>'+
     'Категорий: <b style="color:var(--txt)">'+C.cats.length+'</b><br>'+
-    'Своих вопросов: <b style="color:var(--txt)">'+C.questions.length+'</b><br>'+
+    'Своих вопросов: <b style="color:var(--txt)">'+C.questions.filter(q=>!q.src).length+'</b><br>'+
+    'Изменённых автовопросов: <b style="color:var(--txt)">'+C.questions.filter(q=>q.src).length+'</b><br>'+
     'Заданий: <b style="color:var(--txt)">'+C.tasks.length+'</b><br>'+
     'Размер: <b style="color:var(--txt)">'+size+' КБ</b></div></div>'+
-    '<button class="btn sm" onclick="exportData()">⬇ Выгрузить файл</button><div style="height:10px"></div>'+
+    '<button class="btn sm ghost" onclick="exportData()">⬇ Выгрузить копию для себя</button><div style="height:10px"></div>'+
     '<button class="btn sm ghost" onclick="copyData()" id="copybtn">📋 Скопировать в буфер</button><div style="height:10px"></div>'+
     '<button class="btn sm ghost" onclick="importPrompt()">⬆ Загрузить из файла или текста</button><div style="height:22px"></div>'+
     '<button class="btn sm danger" onclick="resetData()">Сбросить к исходной карте</button>';
+  return h;
 }
 window.exportData=()=>{
   const blob=new Blob([JSON.stringify(C,null,1)],{type:'application/json'});
@@ -1099,7 +1346,9 @@ window.doImport=()=>{
   let obj;
   try{obj=JSON.parse(document.getElementById('imp-text').value)}catch(e){err.textContent='Это не похоже на JSON';return}
   if(!obj||!Array.isArray(obj.cats)||!Array.isArray(obj.wines)){err.textContent='В файле нет категорий или вин';return}
-  C={v:1,cats:obj.cats,wines:obj.wines,questions:obj.questions||[],tasks:obj.tasks||[]};
+  C={v:1,seedVersion:obj.seedVersion,cats:obj.cats,wines:obj.wines,questions:obj.questions||[],
+     tasks:obj.tasks||[],delSeeds:obj.delSeeds||[],qtypes:obj.qtypes||{grape:true,region:true,style:true,wow:true,price:true}};
+  migrateSeed();
   saveContent();closeModal();render();
 };
 window.resetData=()=>{
@@ -1114,6 +1363,8 @@ const savedUser=localStorage.getItem('wineapp_user');
 if(savedUser)loadState(savedUser);
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+checkPublished();
+window.addEventListener('online',()=>checkPublished());
 </script>
 </body>
 </html>
